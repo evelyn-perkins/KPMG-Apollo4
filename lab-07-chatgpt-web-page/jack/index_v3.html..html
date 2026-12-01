@@ -1,0 +1,624 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HR Onboarding · Plan &amp; Track (v3)</title>
+  <!-- Bootstrap 5 CSS (CDN) -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <!-- Bootstrap Icons -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <style>
+    /* ============ Global / Policy-aligned base styles ============ */
+    body {
+      background-color: #f8f9fa;
+      font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+      color: #212529;
+    }
+    .bg-brand-primary { background-color: #0b3b5c !important; }
+    .text-brand-primary { color: #0b3b5c !important; }
+    .btn-brand {
+      background-color: #0b3b5c; color: #ffffff; border: 1px solid #0b3b5c;
+    }
+    .btn-brand:hover, .btn-brand:focus {
+      background-color: #092e47; border-color: #092e47; color: #ffffff;
+    }
+    a:focus-visible, button:focus-visible, .btn:focus-visible,
+    .form-control:focus-visible, .form-select:focus-visible,
+    [role="button"]:focus-visible, [tabindex]:focus-visible {
+      outline: 3px solid #ffbf47 !important;
+      outline-offset: 2px;
+    }
+    .text-white-50 { color: rgba(255, 255, 255, 0.85) !important; }
+    .hero-section {
+      background: linear-gradient(135deg, #e9ecef 0%, #f1f3f5 100%);
+      border-bottom: 4px solid #0b3b5c;
+    }
+    .card {
+      border: 1px solid #dee2e6;
+      border-radius: 0.75rem;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.03);
+    }
+    .footer-link { color: #ffffff; text-decoration: underline; text-underline-offset: 2px; }
+    .footer-link:hover { color: #ffd966; }
+    body, p, li, .card-text, td, th { font-size: 1rem; line-height: 1.6; }
+    h1, h2, h3 { font-weight: 600; }
+    @media (max-width: 576px) { .hero-section h1 { font-size: 2rem; } }
+
+    /* ============ Workflow tracker (Feature 1 from v2) ============ */
+    .workflow-step {
+      display: flex; flex-direction: column; align-items: center; text-align: center;
+      cursor: pointer; padding: 1rem 0.5rem; border-radius: 0.75rem;
+      transition: background-color 0.2s, transform 0.2s; min-height: 140px;
+    }
+    .workflow-step:hover { background-color: #eef2f5; transform: translateY(-2px); }
+    .workflow-step.completed .step-icon { background-color: #198754; color: #fff; border-color: #198754; }
+    .workflow-step.active .step-icon {
+      background-color: #0b3b5c; color: #fff; border-color: #0b3b5c;
+      box-shadow: 0 0 0 4px rgba(11, 59, 92, 0.2);
+    }
+    .workflow-step.pending .step-icon { background-color: #f8f9fa; color: #6c757d; border-color: #adb5bd; }
+    .step-icon {
+      width: 56px; height: 56px; border-radius: 50%; border: 2px solid #adb5bd;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.5rem; margin-bottom: 0.75rem; background-color: #fff;
+      transition: all 0.2s;
+    }
+    .step-label { font-weight: 600; font-size: 0.95rem; margin-bottom: 0.25rem; }
+    .step-status-badge { font-size: 0.75rem; padding: 0.2rem 0.6rem; border-radius: 999px; }
+    @media (min-width: 768px) {
+      .workflow-row { position: relative; }
+      .workflow-row::before {
+        content: ""; position: absolute; top: 42px; left: 8%; right: 8%;
+        height: 2px; background-color: #dee2e6; z-index: 0;
+      }
+      .workflow-step { position: relative; z-index: 1; }
+    }
+    .progress-summary {
+      background-color: #fff; border: 1px solid #dee2e6;
+      border-radius: 0.75rem; padding: 1rem 1.25rem;
+    }
+    .progress { height: 1.25rem; border-radius: 999px; background-color: #e9ecef; }
+    .progress-bar { background-color: #0b3b5c; font-size: 0.75rem; font-weight: 600; }
+    .step-detail-panel {
+      border-left: 4px solid #0b3b5c; background-color: #fff; border-radius: 0.75rem;
+    }
+
+    /* ============ FEATURE A: WORKING CALENDAR ============ */
+    .calendar-widget {
+      background-color: #fff; border: 1px solid #dee2e6;
+      border-radius: 0.75rem; padding: 1.25rem;
+    }
+    .calendar-grid {
+      display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px;
+    }
+    .calendar-day-header {
+      text-align: center; font-size: 0.75rem; font-weight: 700;
+      color: #6c757d; padding: 0.25rem 0; text-transform: uppercase;
+    }
+    .calendar-day {
+      position: relative;
+      aspect-ratio: 1 / 1;
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      border-radius: 0.5rem; font-size: 0.85rem;
+      border: 1px solid transparent;
+      background: none; color: #212529;
+      cursor: pointer; transition: background-color 0.15s, border-color 0.15s;
+      padding: 2px;
+    }
+    .calendar-day:hover:not(:disabled) { background-color: #e2e8ed; border-color: #0b3b5c; }
+    .calendar-day:disabled { color: #ced4da; cursor: not-allowed; background-color: #f8f9fa; }
+    .calendar-day.selected { background-color: #0b3b5c; color: #fff; font-weight: 700; border-color: #0b3b5c; }
+    .calendar-day.today { border: 2px solid #ffbf47; font-weight: 700; }
+    .calendar-day.weekend { color: #adb5bd; }
+    .calendar-day .event-dot {
+      position: absolute; bottom: 4px;
+      width: 5px; height: 5px; border-radius: 50%;
+      background-color: #dc3545;
+    }
+    .calendar-day.selected .event-dot { background-color: #ffbf47; }
+    .calendar-nav-btn {
+      border: 1px solid #dee2e6; background-color: #fff; border-radius: 0.5rem;
+      padding: 0.25rem 0.6rem; color: #0b3b5c;
+    }
+    .calendar-nav-btn:hover { background-color: #eef2f5; }
+    .selected-date-display {
+      background-color: #eef2f5; border-radius: 0.5rem;
+      padding: 0.75rem 1rem; border-left: 4px solid #0b3b5c;
+    }
+    .event-list-item {
+      display: flex; align-items: flex-start; gap: 0.5rem;
+      padding: 0.5rem 0; border-bottom: 1px solid #e9ecef;
+    }
+    .event-list-item:last-child { border-bottom: none; }
+    .event-time-badge {
+      background-color: #0b3b5c; color: #fff; border-radius: 0.4rem;
+      padding: 0.1rem 0.45rem; font-size: 0.75rem; font-weight: 600;
+      white-space: nowrap;
+    }
+    /* ============ FEATURE B: SEARCHABLE / SORTABLE / FILTERABLE TABLE ============ */
+    .table-toolbar {
+      background-color: #fff; border: 1px solid #dee2e6;
+      border-radius: 0.75rem; padding: 1rem;
+    }
+    .table thead th {
+      background-color: #eef2f5;
+      cursor: pointer;
+      user-select: none;
+      white-space: nowrap;
+      vertical-align: middle;
+    }
+    .table thead th:hover { background-color: #e2e8ed; }
+    .table thead th .sort-icon { font-size: 0.75rem; color: #6c757d; margin-left: 0.25rem; }
+    .table thead th.sort-active .sort-icon { color: #0b3b5c; }
+    .table tbody tr:hover { background-color: #f1f5f9; }
+    .status-pill {
+      display: inline-block; padding: 0.2rem 0.6rem;
+      border-radius: 999px; font-size: 0.75rem; font-weight: 600;
+    }
+    .status-complete { background-color: #d1e7dd; color: #0f5132; }
+    .status-progress { background-color: #cfe2ff; color: #084298; }
+    .status-pending  { background-color: #e2e3e5; color: #41464b; }
+    .status-blocked  { background-color: #f8d7da; color: #842029; }
+  </style>
+</head>
+<body>
+
+  <!-- ============================================================
+       NAVIGATION BAR
+  ============================================================ -->
+  <nav class="navbar navbar-expand-lg navbar-dark bg-brand-primary" aria-label="Main navigation">
+    <div class="container">
+      <a class="navbar-brand fw-bold" href="#home">
+        <i class="bi bi-person-badge me-2" aria-hidden="true"></i>HR Onboarding
+      </a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarMain"
+              aria-controls="navbarMain" aria-expanded="false" aria-label="Toggle navigation">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <div class="collapse navbar-collapse" id="navbarMain">
+        <ul class="navbar-nav ms-auto mb-2 mb-lg-0">
+          <li class="nav-item"><a class="nav-link" href="#home">Home</a></li>
+          <li class="nav-item"><a class="nav-link" href="#about">About</a></li>
+          <li class="nav-item"><a class="nav-link" href="#workflow">Workflow</a></li>
+          <li class="nav-item"><a class="nav-link" href="#planner">Planner</a></li>
+          <li class="nav-item"><a class="nav-link" href="#tracker">Tracker</a></li>
+          <li class="nav-item"><a class="nav-link" href="#contact">Contact</a></li>
+        </ul>
+      </div>
+    </div>
+  </nav>
+
+  <!-- ============================================================
+       HERO
+  ============================================================ -->
+  <header id="home" class="hero-section py-5">
+    <div class="container">
+      <div class="row align-items-center">
+        <div class="col-lg-8 mx-auto text-center">
+          <h1 class="display-5 fw-semibold text-brand-primary mb-3">
+            Welcome to Human Resources Onboarding
+          </h1>
+          <p class="lead mb-4">
+            Plan meetings on the calendar, then track people and tasks in the searchable
+            tracker below. Everything you need for a smooth first week in one place.
+          </p>
+          <a href="#planner" class="btn btn-brand btn-lg px-4 me-2 mb-2">
+            Plan meetings <i class="bi bi-calendar-event ms-1" aria-hidden="true"></i>
+          </a>
+          <a href="#tracker" class="btn btn-outline-secondary btn-lg px-4 mb-2">
+            Open tracker <i class="bi bi-table ms-1" aria-hidden="true"></i>
+          </a>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ============================================================
+       ABOUT (kept from Draft 1)
+  ============================================================ -->
+  <section id="about" class="py-5">
+    <div class="container">
+      <div class="row mb-4">
+        <div class="col-lg-8 mx-auto text-center">
+          <h2 class="text-brand-primary mb-3">About the Onboarding Process</h2>
+          <p class="mb-4">
+            The onboarding process is used by <strong>all new employees</strong> and their
+            <strong>HR representatives</strong> to ensure a consistent, compliant, and supportive start.
+          </p>
+        </div>
+      </div>
+      <div class="row g-4">
+        <div class="col-md-4">
+          <div class="card h-100">
+            <div class="card-body">
+              <h3 class="h5 card-title"><i class="bi bi-people-fill text-brand-primary me-2" aria-hidden="true"></i>Who uses it?</h3>
+              <p class="card-text">New employees and HR coordinators use this to complete pre-boarding and first-week tasks.</p>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-4">
+          <div class="card h-100">
+            <div class="card-body">
+              <h3 class="h5 card-title"><i class="bi bi-check-circle-fill text-brand-primary me-2" aria-hidden="true"></i>Why does it matter?</h3>
+              <p class="card-text">Structured onboarding reduces time-to-productivity and ensures compliance.</p>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-4">
+          <div class="card h-100">
+            <div class="card-body">
+              <h3 class="h5 card-title"><i class="bi bi-calendar-check-fill text-brand-primary me-2" aria-hidden="true"></i>What to expect</h3>
+              <ul class="list-unstyled mt-2 mb-0">
+                <li class="mb-2"><i class="bi bi-dot" aria-hidden="true"></i> Welcome email</li>
+                <li class="mb-2"><i class="bi bi-dot" aria-hidden="true"></i> Digital paperwork</li>
+                <li class="mb-2"><i class="bi bi-dot" aria-hidden="true"></i> IT setup</li>
+                <li class="mb-0"><i class="bi bi-dot" aria-hidden="true"></i> Orientation</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       WORKFLOW TRACKER (kept from v2)
+  ============================================================ -->
+  <section id="workflow" class="py-5 bg-light">
+    <div class="container">
+      <div class="row mb-4">
+        <div class="col-lg-8 mx-auto text-center">
+          <h2 class="text-brand-primary mb-3">Your Onboarding Workflow</h2>
+          <p class="mb-0">Track your progress through the five onboarding steps.</p>
+        </div>
+      </div>
+      <div class="progress-summary mb-4">
+        <div class="d-flex justify-content-between align-items-center mb-2 flex-wrap gap-2">
+          <span class="fw-semibold"><i class="bi bi-graph-up-arrow me-1 text-brand-primary" aria-hidden="true"></i>Overall progress</span>
+          <span id="progressText" class="text-muted small" aria-live="polite">0 of 5 steps completed</span>
+        </div>
+        <div class="progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"
+             aria-label="Onboarding progress" id="progressBarWrapper">
+          <div class="progress-bar" id="progressBar" style="width: 0%;">0%</div>
+        </div>
+      </div>
+      <div class="row workflow-row g-2 g-md-3" id="workflowSteps"></div>
+      <div class="row mt-4">
+        <div class="col-lg-10 mx-auto">
+          <div class="step-detail-panel p-3 p-md-4" id="stepDetailPanel" aria-live="polite">
+            <h3 class="h5 text-brand-primary mb-2" id="stepDetailTitle">Select a step</h3>
+            <p class="mb-2" id="stepDetailDesc">Click any step above to see its details.</p>
+            <p class="mb-0 small text-muted" id="stepDetailMeta"></p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       FEATURE A: WORKING CALENDAR + EVENT PLANNER
+       ------------------------------------------------------------
+       Improvements over v2:
+       - You can now ADD events (title, time) to any weekday.
+       - Events persist in localStorage across page reloads.
+       - Clicking a date shows that day's events; events can be deleted.
+       - Calendar dots indicate days with events.
+       - Weekend and past dates are disabled.
+  ============================================================ -->
+  <section id="planner" class="py-5">
+    <div class="container">
+      <div class="row mb-4">
+        <div class="col-lg-8 mx-auto text-center">
+          <h2 class="text-brand-primary mb-3">Meeting Planner</h2>
+          <p class="mb-0">
+            Pick a weekday, add a meeting or task with a time, and it's saved for this device.
+            Days with events show a red dot.
+          </p>
+        </div>
+      </div>
+
+      <div class="row g-4">
+        <!-- Calendar -->
+        <div class="col-lg-7">
+          <div class="calendar-widget">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+              <button type="button" class="calendar-nav-btn" id="prevMonth" aria-label="Previous month">
+                <i class="bi bi-chevron-left" aria-hidden="true"></i>
+              </button>
+              <h3 class="h6 mb-0 text-brand-primary fw-bold" id="calendarMonthLabel" aria-live="polite">Month</h3>
+              <button type="button" class="calendar-nav-btn" id="nextMonth" aria-label="Next month">
+                <i class="bi bi-chevron-right" aria-hidden="true"></i>
+              </button>
+            </div>
+            <div class="calendar-grid mb-1" aria-hidden="true">
+              <div class="calendar-day-header">Su</div><div class="calendar-day-header">Mo</div>
+              <div class="calendar-day-header">Tu</div><div class="calendar-day-header">We</div>
+              <div class="calendar-day-header">Th</div><div class="calendar-day-header">Fr</div>
+              <div class="calendar-day-header">Sa</div>
+            </div>
+            <div class="calendar-grid" id="calendarDays" role="grid" aria-label="Selectable dates"></div>
+            <div class="mt-3 small text-muted d-flex flex-wrap gap-3">
+              <span><span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:#dc3545;margin-right:4px;"></span> Has events</span>
+              <span><span style="display:inline-block;width:10px;height:10px;border:2px solid #ffbf47;margin-right:4px;"></span> Today</span>
+              <span><span style="display:inline-block;width:10px;height:10px;background:#0b3b5c;margin-right:4px;"></span> Selected</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Event panel -->
+        <div class="col-lg-5">
+          <div class="selected-date-display mb-3" aria-live="polite">
+            <h3 class="h6 text-brand-primary mb-1">
+              <i class="bi bi-calendar-check me-1" aria-hidden="true"></i>
+              <span id="selectedDateText">No date selected</span>
+            </h3>
+            <p class="mb-0 small text-muted" id="selectedDateHint">Select a weekday on the calendar to plan a meeting.</p>
+          </div>
+
+          <!-- Add event form -->
+          <div class="card mb-3" id="addEventCard" style="display:none;">
+            <div class="card-body">
+              <h3 class="h6 card-title text-brand-primary mb-3">
+                <i class="bi bi-plus-circle me-1" aria-hidden="true"></i>Add a meeting or task
+              </h3>
+              <form id="addEventForm" novalidate>
+                <div class="mb-2">
+                  <label for="eventTitle" class="form-label small fw-semibold">Title <span class="text-danger">*</span></label>
+                  <input type="text" class="form-control form-control-sm" id="eventTitle"
+                         placeholder="e.g., Orientation with HR" required maxlength="80">
+                  <div class="invalid-feedback small">Please enter a title.</div>
+                </div>
+                <div class="mb-3">
+                  <label for="eventTime" class="form-label small fw-semibold">Time <span class="text-danger">*</span></label>
+                  <input type="time" class="form-control form-control-sm" id="eventTime" required value="09:00">
+                  <div class="invalid-feedback small">Please enter a time.</div>
+                </div>
+                <button type="submit" class="btn btn-brand btn-sm w-100">
+                  <i class="bi bi-check-lg me-1" aria-hidden="true"></i>Save event
+                </button>
+              </form>
+            </div>
+          </div>
+
+          <!-- Events for selected day -->
+          <div class="card">
+            <div class="card-body">
+              <h3 class="h6 card-title text-brand-primary mb-2">
+                <i class="bi bi-list-check me-1" aria-hidden="true"></i>Events on selected date
+              </h3>
+              <div id="eventList" aria-live="polite">
+                <p class="small text-muted mb-0">No date selected.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       FEATURE B: SEARCHABLE / SORTABLE / FILTERABLE TABLE
+       ------------------------------------------------------------
+       Improvements:
+       - Live text search across name, role, and task.
+       - Filter by status and by department.
+       - Click any column header to sort (asc/desc toggle).
+       - Row count updates and "no results" message.
+  ============================================================ -->
+  <section id="tracker" class="py-5 bg-light">
+    <div class="container">
+      <div class="row mb-4">
+        <div class="col-lg-8 mx-auto text-center">
+          <h2 class="text-brand-primary mb-3">People &amp; Task Tracker</h2>
+          <p class="mb-0">
+            Search for a person or task, filter by status or department, and click any
+            column header to sort.
+          </p>
+        </div>
+      </div>
+
+      <!-- Toolbar -->
+      <div class="table-toolbar mb-3">
+        <div class="row g-2 align-items-end">
+          <div class="col-md-4">
+            <label for="searchInput" class="form-label small fw-semibold">Search</label>
+            <div class="input-group input-group-sm">
+              <span class="input-group-text"><i class="bi bi-search" aria-hidden="true"></i></span>
+              <input type="search" class="form-control" id="searchInput"
+                     placeholder="Name, role, or task…" aria-label="Search table">
+            </div>
+          </div>
+          <div class="col-md-3">
+            <label for="statusFilter" class="form-label small fw-semibold">Status</label>
+            <select class="form-select form-select-sm" id="statusFilter">
+              <option value="">All statuses</option>
+              <option value="Complete">Complete</option>
+              <option value="In Progress">In Progress</option>
+              <option value="Pending">Pending</option>
+              <option value="Blocked">Blocked</option>
+            </select>
+          </div>
+          <div class="col-md-3">
+            <label for="deptFilter" class="form-label small fw-semibold">Department</label>
+            <select class="form-select form-select-sm" id="deptFilter">
+              <option value="">All departments</option>
+            </select>
+          </div>
+          <div class="col-md-2">
+            <button type="button" class="btn btn-outline-secondary btn-sm w-100" id="resetFilters">
+              <i class="bi bi-arrow-counterclockwise me-1" aria-hidden="true"></i>Reset
+            </button>
+          </div>
+        </div>
+        <div class="mt-2 small text-muted" id="rowCount" aria-live="polite"></div>
+      </div>
+
+      <!-- Table -->
+      <div class="table-responsive">
+        <table class="table table-bordered table-hover align-middle bg-white" id="trackerTable">
+          <thead>
+            <tr>
+              <th scope="col" data-sort="name" tabindex="0">Name <span class="sort-icon">↕</span></th>
+              <th scope="col" data-sort="role" tabindex="0">Role <span class="sort-icon">↕</span></th>
+              <th scope="col" data-sort="department" tabindex="0">Department <span class="sort-icon">↕</span></th>
+              <th scope="col" data-sort="task" tabindex="0">Task <span class="sort-icon">↕</span></th>
+              <th scope="col" data-sort="status" tabindex="0">Status <span class="sort-icon">↕</span></th>
+              <th scope="col" data-sort="due" tabindex="0">Due <span class="sort-icon">↕</span></th>
+            </tr>
+          </thead>
+          <tbody id="trackerBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       FOOTER
+  ============================================================ -->
+  <footer id="contact" class="bg-brand-primary text-white py-4 mt-3">
+    <div class="container">
+      <div class="row g-4">
+        <div class="col-md-6">
+          <h2 class="h5 text-white mb-3">Contact HR Onboarding</h2>
+          <p class="mb-1"><i class="bi bi-envelope-fill me-2" aria-hidden="true"></i>
+            <a href="mailto:onboarding@company.com" class="footer-link">onboarding@company.com</a></p>
+          <p class="mb-1"><i class="bi bi-telephone-fill me-2" aria-hidden="true"></i>
+            <a href="tel:+15551234567" class="footer-link">+1 (555) 123-4567</a></p>
+          <p class="mb-0"><i class="bi bi-clock-fill me-2" aria-hidden="true"></i>Monday–Friday, 8:00 AM – 5:00 PM</p>
+        </div>
+        <div class="col-md-6">
+          <h2 class="h5 text-white mb-3">Connect with us</h2>
+          <ul class="list-inline">
+            <li class="list-inline-item me-3"><a href="#" class="footer-link" aria-label="HR internal portal"><i class="bi bi-microsoft fs-5 me-1" aria-hidden="true"></i>HR Portal</a></li>
+            <li class="list-inline-item me-3"><a href="#" class="footer-link" aria-label="Company LinkedIn page"><i class="bi bi-linkedin fs-5 me-1" aria-hidden="true"></i>LinkedIn</a></li>
+            <li class="list-inline-item"><a href="#" class="footer-link" aria-label="Employee handbook"><i class="bi bi-book fs-5 me-1" aria-hidden="true"></i>Handbook</a></li>
+          </ul>
+          <p class="small text-white-50 mt-3 mb-0">
+            © 2025 Human Resources. All rights reserved. <br>
+            This page follows our Website Standards Policy (accessibility, content, privacy).
+          </p>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+  <script>
+  'use strict';
+
+  /* ============================================================
+     WORKFLOW TRACKER (carried over from v2)
+  ============================================================ */
+  const workflowData = [
+    { id:1, label:"Welcome & paperwork", status:"completed",
+      title:"Step 1: Welcome & paperwork",
+      desc:"Welcome email received; tax forms, direct deposit, and emergency contacts completed.",
+      duration:"45 minutes", owner:"HR Coordinator" },
+    { id:2, label:"Account setup", status:"completed",
+      title:"Step 2: Account setup",
+      desc:"Email, single sign-on, VPN, and building badge created; IT security training complete.",
+      duration:"1 hour", owner:"IT Service Desk" },
+    { id:3, label:"Orientation", status:"active",
+      title:"Step 3: Orientation",
+      desc:"Attend HR orientation (virtual or on-site). Review policies, benefits, and safety.",
+      duration:"2 hours", owner:"HR Onboarding Team" },
+    { id:4, label:"Team introduction", status:"pending",
+      title:"Step 4: Team introduction",
+      desc:"Meet your manager and team; receive your role-specific onboarding plan.",
+      duration:"1.5 hours", owner:"Hiring Manager" },
+    { id:5, label:"First-week check-in", status:"pending",
+      title:"Step 5: First-week check-in",
+      desc:"30-minute check-in with HR to confirm access and answer questions.",
+      duration:"30 minutes", owner:"HR Business Partner" }
+  ];
+
+  const statusBadge = {
+    completed: { label:"Completed", cls:"bg-success text-white" },
+    active:    { label:"In progress", cls:"bg-primary text-white" },
+    pending:   { label:"Pending", cls:"bg-secondary text-white" }
+  };
+
+  function renderWorkflow() {
+    const container = document.getElementById('workflowSteps');
+    container.innerHTML = '';
+    workflowData.forEach(step => {
+      const col = document.createElement('div');
+      col.className = 'col-6 col-md';
+      const badge = statusBadge[step.status];
+      col.innerHTML = `
+        <div class="workflow-step ${step.status}" data-step="${step.id}" role="button"
+             tabindex="0" aria-label="Step ${step.id}: ${step.label}, ${badge.label}">
+          <div class="step-icon"><i class="bi bi-${step.status==='completed'?'check-lg':'circle'}" aria-hidden="true"></i></div>
+          <div class="step-label">${step.label}</div>
+          <span class="step-status-badge ${badge.cls}">${badge.label}</span>
+        </div>`;
+      container.appendChild(col);
+    });
+
+    // Update progress bar
+    const done = workflowData.filter(s => s.status === 'completed').length;
+    const pct = Math.round((done / workflowData.length) * 100);
+    document.getElementById('progressText').textContent = `${done} of ${workflowData.length} steps completed`;
+    const bar = document.getElementById('progressBar');
+    bar.style.width = pct + '%';
+    bar.textContent = pct + '%';
+    bar.parentElement.setAttribute('aria-valuenow', pct);
+
+    // Attach click/keyboard handlers
+    container.querySelectorAll('.workflow-step').forEach(el => {
+      const show = () => showStepDetail(parseInt(el.dataset.step, 10), el);
+      el.addEventListener('click', show);
+      el.addEventListener('keydown', e => {
+        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); show(); }
+      });
+    });
+  }
+
+  function showStepDetail(id, el) {
+    const step = workflowData.find(s => s.id === id);
+    if (!step) return;
+    document.getElementById('stepDetailTitle').textContent = step.title;
+    document.getElementById('stepDetailDesc').textContent = step.desc;
+    document.getElementById('stepDetailMeta').innerHTML =
+      `<i class="bi bi-clock-history me-1" aria-hidden="true"></i>Typical duration: ${step.duration}
+       · <i class="bi bi-person-check me-1" aria-hidden="true"></i>Owner: ${step.owner}`;
+    document.querySelectorAll('.workflow-step').forEach(s => s.setAttribute('aria-pressed', 'false'));
+    el.setAttribute('aria-pressed', 'true');
+  }
+
+  renderWorkflow();
+  // Default detail view: step 3
+  showStepDetail(3, document.querySelector('[data-step="3"]'));
+
+  /* ============================================================
+     FEATURE A: WORKING CALENDAR WITH ADD/REMOVE EVENTS
+     - Events stored in localStorage under key 'hr_onboarding_events_v3'
+     - Structure: { "YYYY-MM-DD": [ {title, time, id}, ... ] }
+  ============================================================ */
+  const STORAGE_KEY = 'hr_onboarding_events_v3';
+  let events = loadEvents();
+  let currentDate = new Date();
+  let selectedDateKey = null;
+
+  function loadEvents() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      return raw ? JSON.parse(raw) : {};
+    } catch (e) {
+      console.warn('Could not load saved events; starting fresh.', e);
+      return {};
+    }
+  }
+
+  function saveEvents() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(events));
+    } catch (e) {
+      console.warn('Could not save events (storage may be full or blocked).', e);
+    }
+  }
+
+ 

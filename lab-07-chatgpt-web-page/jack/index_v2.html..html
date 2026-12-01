@@ -1,0 +1,790 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HR Onboarding · Employee First Day (v2)</title>
+  <!-- Bootstrap 5 CSS (CDN) -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <!-- Bootstrap Icons (optional, for visual affordance) -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <!-- Custom CSS: minimal overrides to align with brand & accessibility policy -->
+  <style>
+    /* Policy: use approved neutral colors & sufficient contrast */
+    body {
+      background-color: #f8f9fa;      /* light neutral */
+      font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+      color: #212529;                /* dark gray, contrast > 4.5:1 */
+    }
+    /* Brand accent (simulated approved primary color) */
+    .bg-brand-primary {
+      background-color: #0b3b5c !important; /* deep blue, good contrast with white */
+    }
+    .text-brand-primary {
+      color: #0b3b5c !important;
+    }
+    .btn-brand {
+      background-color: #0b3b5c;
+      color: #ffffff;
+      border: 1px solid #0b3b5c;
+    }
+    .btn-brand:hover,
+    .btn-brand:focus {
+      background-color: #092e47;
+      border-color: #092e47;
+      color: #ffffff;
+    }
+    /* Accessibility: visible keyboard focus */
+    a:focus-visible,
+    button:focus-visible,
+    .btn:focus-visible,
+    .form-control:focus-visible {
+      outline: 3px solid #ffbf47 !important; /* high-visibility focus ring */
+      outline-offset: 2px;
+    }
+    /* Ensure text on brand background meets contrast */
+    .text-white-50 {
+      color: rgba(255, 255, 255, 0.85) !important;
+    }
+    /* Hero section – plain background but consistent with policy */
+    .hero-section {
+      background: linear-gradient(135deg, #e9ecef 0%, #f1f3f5 100%);
+      border-bottom: 4px solid #0b3b5c;
+    }
+    /* Card borders and headings follow clean design */
+    .card {
+      border: 1px solid #dee2e6;
+      border-radius: 0.75rem;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.03);
+    }
+    /* Footer links – accessible contrast */
+    .footer-link {
+      color: #ffffff;
+      text-decoration: underline;
+      text-underline-offset: 2px;
+    }
+    .footer-link:hover {
+      color: #ffd966;
+    }
+    /* Ensure body text size at least 16px */
+    body, p, li, .card-text {
+      font-size: 1rem;
+      line-height: 1.6;
+    }
+    h1, h2, h3 {
+      font-weight: 600;
+    }
+    @media (max-width: 576px) {
+      .hero-section h1 {
+        font-size: 2rem;
+      }
+    }
+
+    /* ============================================================
+       NEW FEATURE 1: WORKFLOW / PROCESS-STATUS DISPLAY
+       Styles for the interactive step tracker
+    ============================================================ */
+    .workflow-container {
+      position: relative;
+      padding: 1.5rem 0;
+    }
+    .workflow-step {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      cursor: pointer;
+      padding: 1rem 0.5rem;
+      border-radius: 0.75rem;
+      transition: background-color 0.2s ease, transform 0.2s ease;
+      min-height: 140px;
+    }
+    .workflow-step:hover {
+      background-color: #eef2f5;
+      transform: translateY(-2px);
+    }
+    .workflow-step.completed .step-icon {
+      background-color: #198754;   /* success green */
+      color: #ffffff;
+      border-color: #198754;
+    }
+    .workflow-step.active .step-icon {
+      background-color: #0b3b5c;
+      color: #ffffff;
+      border-color: #0b3b5c;
+      box-shadow: 0 0 0 4px rgba(11, 59, 92, 0.2);
+    }
+    .workflow-step.pending .step-icon {
+      background-color: #f8f9fa;
+      color: #6c757d;
+      border-color: #adb5bd;
+    }
+    .step-icon {
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      border: 2px solid #adb5bd;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.5rem;
+      margin-bottom: 0.75rem;
+      transition: all 0.2s ease;
+      background-color: #ffffff;
+    }
+    .step-label {
+      font-weight: 600;
+      font-size: 0.95rem;
+      color: #212529;
+      margin-bottom: 0.25rem;
+    }
+    .step-status-badge {
+      font-size: 0.75rem;
+      padding: 0.2rem 0.6rem;
+      border-radius: 999px;
+    }
+    /* Connector line between steps (desktop only) */
+    @media (min-width: 768px) {
+      .workflow-row {
+        position: relative;
+      }
+      .workflow-row::before {
+        content: "";
+        position: absolute;
+        top: 42px;
+        left: 8%;
+        right: 8%;
+        height: 2px;
+        background-color: #dee2e6;
+        z-index: 0;
+      }
+      .workflow-step {
+        position: relative;
+        z-index: 1;
+      }
+      .workflow-step.completed .step-icon,
+      .workflow-step.active .step-icon {
+        position: relative;
+        z-index: 2;
+      }
+    }
+    /* Progress summary bar */
+    .progress-summary {
+      background-color: #ffffff;
+      border: 1px solid #dee2e6;
+      border-radius: 0.75rem;
+      padding: 1rem 1.25rem;
+    }
+    .progress {
+      height: 1.25rem;
+      border-radius: 999px;
+      background-color: #e9ecef;
+    }
+    .progress-bar {
+      background-color: #0b3b5c;
+      font-size: 0.75rem;
+      font-weight: 600;
+    }
+    /* Detail panel for selected step */
+    .step-detail-panel {
+      border-left: 4px solid #0b3b5c;
+      background-color: #ffffff;
+      border-radius: 0.75rem;
+    }
+    /* Screen-reader-only helper */
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    /* ============================================================
+       NEW FEATURE 2: EMBEDDED CALENDAR (START-DATE SELECTOR)
+    ============================================================ */
+    .calendar-widget {
+      background-color: #ffffff;
+      border: 1px solid #dee2e6;
+      border-radius: 0.75rem;
+      padding: 1.25rem;
+    }
+    .calendar-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 4px;
+    }
+    .calendar-day-header {
+      text-align: center;
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: #6c757d;
+      padding: 0.25rem 0;
+      text-transform: uppercase;
+    }
+    .calendar-day {
+      aspect-ratio: 1 / 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 0.5rem;
+      font-size: 0.85rem;
+      border: 1px solid transparent;
+      background: none;
+      color: #212529;
+      cursor: pointer;
+      transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+    .calendar-day:hover:not(:disabled) {
+      background-color: #e2e8ed;
+      border-color: #0b3b5c;
+    }
+    .calendar-day:disabled {
+      color: #ced4da;
+      cursor: not-allowed;
+      background-color: #f8f9fa;
+    }
+    .calendar-day.selected {
+      background-color: #0b3b5c;
+      color: #ffffff;
+      font-weight: 700;
+      border-color: #0b3b5c;
+    }
+    .calendar-day.today {
+      border: 2px solid #ffbf47;
+      font-weight: 700;
+    }
+    .calendar-day.weekend {
+      color: #adb5bd;
+    }
+    .calendar-nav-btn {
+      border: 1px solid #dee2e6;
+      background-color: #ffffff;
+      border-radius: 0.5rem;
+      padding: 0.25rem 0.6rem;
+      color: #0b3b5c;
+    }
+    .calendar-nav-btn:hover {
+      background-color: #eef2f5;
+    }
+    .selected-date-display {
+      background-color: #eef2f5;
+      border-radius: 0.5rem;
+      padding: 0.75rem 1rem;
+      border-left: 4px solid #0b3b5c;
+    }
+    /* Legend */
+    .calendar-legend span {
+      display: inline-block;
+      width: 12px;
+      height: 12px;
+      border-radius: 3px;
+      margin-right: 4px;
+      vertical-align: middle;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ============================================================
+       NAVIGATION BAR – Home, About, Contact (Bootstrap navbar)
+       Policy: consistent primary navigation, descriptive links
+  ============================================================ -->
+  <nav class="navbar navbar-expand-lg navbar-dark bg-brand-primary" aria-label="Main navigation">
+    <div class="container">
+      <a class="navbar-brand fw-bold" href="#home">
+        <i class="bi bi-person-badge me-2" aria-hidden="true"></i>HR Onboarding
+      </a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarMain"
+              aria-controls="navbarMain" aria-expanded="false" aria-label="Toggle navigation">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <div class="collapse navbar-collapse" id="navbarMain">
+        <ul class="navbar-nav ms-auto mb-2 mb-lg-0">
+          <li class="nav-item"><a class="nav-link active" aria-current="page" href="#home">Home</a></li>
+          <li class="nav-item"><a class="nav-link" href="#about">About</a></li>
+          <li class="nav-item"><a class="nav-link" href="#workflow">Workflow</a></li>
+          <li class="nav-item"><a class="nav-link" href="#start-date">Start Date</a></li>
+          <li class="nav-item"><a class="nav-link" href="#contact">Contact</a></li>
+        </ul>
+      </div>
+    </div>
+  </nav>
+
+  <!-- ============================================================
+       HERO SECTION – explains organization and process
+  ============================================================ -->
+  <header id="home" class="hero-section py-5">
+    <div class="container">
+      <div class="row align-items-center">
+        <div class="col-lg-8 mx-auto text-center">
+          <h1 class="display-5 fw-semibold text-brand-primary mb-3">
+            Welcome to Human Resources Onboarding
+          </h1>
+          <p class="lead mb-4">
+            We’re here to make your first days smooth, informative, and welcoming.
+            This page guides new employees through the essential steps of joining our organization.
+          </p>
+          <a href="#workflow" class="btn btn-brand btn-lg px-4 me-2 mb-2">
+            View your workflow <i class="bi bi-arrow-down-circle ms-1" aria-hidden="true"></i>
+          </a>
+          <a href="#start-date" class="btn btn-outline-secondary btn-lg px-4 mb-2">
+            Pick a start date <i class="bi bi-calendar-event ms-1" aria-hidden="true"></i>
+          </a>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ============================================================
+       ABOUT THE PROCESS – who uses it and why
+  ============================================================ -->
+  <section id="about" class="py-5">
+    <div class="container">
+      <div class="row mb-4">
+        <div class="col-lg-8 mx-auto text-center">
+          <h2 class="text-brand-primary mb-3">About the Onboarding Process</h2>
+          <p class="mb-4">
+            The onboarding process is used by <strong>all new employees</strong> and their <strong>HR representatives</strong>
+            to ensure a consistent, compliant, and supportive start. It helps you complete required paperwork,
+            understand company policies, set up accounts, and connect with your team.
+          </p>
+        </div>
+      </div>
+      <div class="row g-4">
+        <!-- Card 1 – Who uses it -->
+        <div class="col-md-4">
+          <div class="card h-100">
+            <div class="card-body">
+              <h3 class="h5 card-title">
+                <i class="bi bi-people-fill text-brand-primary me-2" aria-hidden="true"></i>Who uses it?
+              </h3>
+              <p class="card-text">
+                New employees (full-time, part-time, and contractors) use this process to complete
+                pre-boarding and first-week tasks. HR business partners and onboarding coordinators
+                use it to track progress and provide support.
+              </p>
+            </div>
+          </div>
+        </div>
+        <!-- Card 2 – Why -->
+        <div class="col-md-4">
+          <div class="card h-100">
+            <div class="card-body">
+              <h3 class="h5 card-title">
+                <i class="bi bi-check-circle-fill text-brand-primary me-2" aria-hidden="true"></i>Why does it matter?
+              </h3>
+              <p class="card-text">
+                A structured onboarding reduces time-to-productivity, ensures legal and policy
+                compliance, and helps you feel welcomed and supported from day one.
+              </p>
+            </div>
+          </div>
+        </div>
+        <!-- Card 3 – What to expect -->
+        <div class="col-md-4">
+          <div class="card h-100">
+            <div class="card-body">
+              <h3 class="h5 card-title">
+                <i class="bi bi-calendar-check-fill text-brand-primary me-2" aria-hidden="true"></i>What to expect
+              </h3>
+              <ul class="list-unstyled mt-2 mb-0">
+                <li class="mb-2"><i class="bi bi-dot" aria-hidden="true"></i> Welcome email with first-day instructions</li>
+                <li class="mb-2"><i class="bi bi-dot" aria-hidden="true"></i> Digital paperwork (tax forms, direct deposit)</li>
+                <li class="mb-2"><i class="bi bi-dot" aria-hidden="true"></i> IT account setup and security training</li>
+                <li class="mb-0"><i class="bi bi-dot" aria-hidden="true"></i> Orientation session and team introduction</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       NEW FEATURE 1: WORKFLOW / PROCESS-STATUS DISPLAY
+       ------------------------------------------------------------
+       WHY THIS IMPROVES THE PROCESS:
+       A new employee typically has no idea "where they are" in the
+       onboarding journey. This interactive tracker shows the 5 core
+       steps, their status (completed / active / pending), an overall
+       progress bar, and a detail panel with what to do at each step.
+       It makes the process self-service (fewer status-check emails
+       to HR), transparent, and easier to complete in order.
+
+       POLICY ALIGNMENT:
+       - Accessible buttons (real <button> elements, keyboard focus)
+       - Status conveyed by text + icon, not color alone
+       - Clear headings, descriptive labels
+       - Plain-language content
+    ============================================================ -->
+  <section id="workflow" class="py-5 bg-light">
+    <div class="container">
+      <div class="row mb-4">
+        <div class="col-lg-8 mx-auto text-center">
+          <h2 class="text-brand-primary mb-3">Your Onboarding Workflow</h2>
+          <p class="mb-0">
+            Track your progress through the five onboarding steps. Click any step to see
+            what it involves. Steps are marked complete as your onboarding progresses.
+          </p>
+        </div>
+      </div>
+
+      <!-- Progress summary bar -->
+      <div class="progress-summary mb-4">
+        <div class="d-flex justify-content-between align-items-center mb-2 flex-wrap gap-2">
+          <span class="fw-semibold">
+            <i class="bi bi-graph-up-arrow me-1 text-brand-primary" aria-hidden="true"></i>
+            Overall progress
+          </span>
+          <span id="progressText" class="text-muted small" aria-live="polite">0 of 5 steps completed</span>
+        </div>
+        <div class="progress" role="progressbar" aria-valuemin="0" aria-valuemax="100"
+             aria-valuenow="0" aria-label="Onboarding progress" id="progressBarWrapper">
+          <div class="progress-bar" id="progressBar" style="width: 0%;">0%</div>
+        </div>
+      </div>
+
+      <!-- Step tracker: 5 steps -->
+      <div class="row workflow-row g-2 g-md-3" id="workflowSteps">
+        <!-- Step 1 -->
+        <div class="col-6 col-md">
+          <div class="workflow-step completed" data-step="1" role="button" tabindex="0"
+               aria-pressed="false" aria-label="Step 1: Welcome &amp; paperwork, completed">
+            <div class="step-icon"><i class="bi bi-envelope-check" aria-hidden="true"></i></div>
+            <div class="step-label">Welcome &amp; paperwork</div>
+            <span class="step-status-badge bg-success text-white">Completed</span>
+          </div>
+        </div>
+        <!-- Step 2 -->
+        <div class="col-6 col-md">
+          <div class="workflow-step completed" data-step="2" role="button" tabindex="0"
+               aria-pressed="false" aria-label="Step 2: Account setup, completed">
+            <div class="step-icon"><i class="bi bi-person-gear" aria-hidden="true"></i></div>
+            <div class="step-label">Account setup</div>
+            <span class="step-status-badge bg-success text-white">Completed</span>
+          </div>
+        </div>
+        <!-- Step 3 -->
+        <div class="col-6 col-md">
+          <div class="workflow-step active" data-step="3" role="button" tabindex="0"
+               aria-pressed="false" aria-label="Step 3: Orientation, in progress">
+            <div class="step-icon"><i class="bi bi-mortarboard" aria-hidden="true"></i></div>
+            <div class="step-label">Orientation</div>
+            <span class="step-status-badge bg-primary text-white">In progress</span>
+          </div>
+        </div>
+        <!-- Step 4 -->
+        <div class="col-6 col-md">
+          <div class="workflow-step pending" data-step="4" role="button" tabindex="0"
+               aria-pressed="false" aria-label="Step 4: Team introduction, pending">
+            <div class="step-icon"><i class="bi bi-people" aria-hidden="true"></i></div>
+            <div class="step-label">Team introduction</div>
+            <span class="step-status-badge bg-secondary text-white">Pending</span>
+          </div>
+        </div>
+        <!-- Step 5 -->
+        <div class="col-6 col-md">
+          <div class="workflow-step pending" data-step="5" role="button" tabindex="0"
+               aria-pressed="false" aria-label="Step 5: First-week check-in, pending">
+            <div class="step-icon"><i class="bi bi-clipboard-check" aria-hidden="true"></i></div>
+            <div class="step-label">First-week check-in</div>
+            <span class="step-status-badge bg-secondary text-white">Pending</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Detail panel for the selected step -->
+      <div class="row mt-4">
+        <div class="col-lg-10 mx-auto">
+          <div class="step-detail-panel p-3 p-md-4" id="stepDetailPanel" aria-live="polite">
+            <h3 class="h5 text-brand-primary mb-2" id="stepDetailTitle">Step 3: Orientation</h3>
+            <p class="mb-2" id="stepDetailDesc">
+              Attend the HR orientation session (virtual or on-site). You'll review company
+              policies, benefits enrollment, and workplace safety. Bring your government-issued ID.
+            </p>
+            <p class="mb-0 small text-muted" id="stepDetailMeta">
+              <i class="bi bi-clock-history me-1" aria-hidden="true"></i>
+              <span id="stepDetailDuration">Typical duration: 2 hours</span>
+              ·
+              <i class="bi bi-person-check me-1" aria-hidden="true"></i>
+              <span id="stepDetailOwner">Owner: HR Onboarding Team</span>
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <div class="row mt-3">
+        <div class="col text-center">
+          <p class="small text-muted mb-0">
+            <i class="bi bi-info-circle me-1" aria-hidden="true"></i>
+            Step statuses are simulated for this draft. In production they would sync from your HR system.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       NEW FEATURE 2: EMBEDDED CALENDAR (START-DATE SELECTOR)
+       ------------------------------------------------------------
+       WHY THIS IMPROVES THE PROCESS:
+       Choosing a start date is one of the first friction points in
+       onboarding. Instead of an email back-and-forth, the new hire
+       can pick a valid business day directly on this page. Weekends
+       and past dates are disabled, and a summary updates immediately.
+       This reduces scheduling delays, avoids invalid dates, and gives
+       the employee agency over their first day.
+
+       POLICY ALIGNMENT:
+       - Real <button> elements with keyboard focus
+       - Selected date shown in text (not color alone)
+       - aria-live region announces the selection
+       - Clear headings and helper text
+    ============================================================ -->
+  <section id="start-date" class="py-5">
+    <div class="container">
+      <div class="row mb-4">
+        <div class="col-lg-8 mx-auto text-center">
+          <h2 class="text-brand-primary mb-3">Choose Your Start Date</h2>
+          <p class="mb-0">
+            Select a weekday for your first day. Weekend dates and past dates are unavailable.
+            Your HR coordinator will confirm the date by email.
+          </p>
+        </div>
+      </div>
+
+      <div class="row g-4 justify-content-center">
+        <!-- Calendar widget -->
+        <div class="col-md-7 col-lg-5">
+          <div class="calendar-widget">
+            <!-- Month navigation -->
+            <div class="d-flex justify-content-between align-items-center mb-3">
+              <button type="button" class="calendar-nav-btn" id="prevMonth" aria-label="Previous month">
+                <i class="bi bi-chevron-left" aria-hidden="true"></i>
+              </button>
+              <h3 class="h6 mb-0 text-brand-primary fw-bold" id="calendarMonthLabel" aria-live="polite">
+                February 2025
+              </h3>
+              <button type="button" class="calendar-nav-btn" id="nextMonth" aria-label="Next month">
+                <i class="bi bi-chevron-right" aria-hidden="true"></i>
+              </button>
+            </div>
+            <!-- Day-of-week headers -->
+            <div class="calendar-grid mb-1" aria-hidden="true">
+              <div class="calendar-day-header">Su</div>
+              <div class="calendar-day-header">Mo</div>
+              <div class="calendar-day-header">Tu</div>
+              <div class="calendar-day-header">We</div>
+              <div class="calendar-day-header">Th</div>
+              <div class="calendar-day-header">Fr</div>
+              <div class="calendar-day-header">Sa</div>
+            </div>
+            <!-- Day cells (populated by JS) -->
+            <div class="calendar-grid" id="calendarDays" role="grid" aria-label="Selectable start dates"></div>
+            <!-- Legend -->
+            <div class="calendar-legend mt-3 small text-muted d-flex flex-wrap gap-3">
+              <span><span style="background:#0b3b5c;"></span> Selected</span>
+              <span><span style="background:#ffffff;border:2px solid #ffbf47;"></span> Today</span>
+              <span><span style="background:#f8f9fa;border:1px solid #dee2e6;"></span> Unavailable</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Selected date summary + useful info -->
+        <div class="col-md-5 col-lg-4">
+          <div class="selected-date-display mb-3" aria-live="polite" id="selectedDateBox">
+            <h3 class="h6 text-brand-primary mb-1">
+              <i class="bi bi-calendar-check me-1" aria-hidden="true"></i>Your selected start date
+            </h3>
+            <p class="mb-0 fw-semibold" id="selectedDateText">No date selected yet</p>
+            <p class="mb-0 small text-muted" id="selectedDateHint">Pick a weekday on the calendar.</p>
+          </div>
+          <div class="card">
+            <div class="card-body">
+              <h3 class="h6 card-title text-brand-primary">
+                <i class="bi bi-lightbulb me-1" aria-hidden="true"></i>Good to know
+              </h3>
+              <ul class="small mb-0 ps-3">
+                <li class="mb-1">Start dates are available Monday–Friday.</li>
+                <li class="mb-1">Please choose a date at least 7 days in the future.</li>
+                <li class="mb-1">Your first day begins at 9:00 AM at the main lobby.</li>
+                <li class="mb-0">Need a different date? Email <a href="mailto:onboarding@company.com">onboarding@company.com</a>.</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       PROCESS UPDATES / CURRENT INFORMATION (kept from Draft 1)
+  ============================================================ -->
+  <section id="updates" class="py-5 bg-light">
+    <div class="container">
+      <div class="row mb-4">
+        <div class="col-lg-8 mx-auto text-center">
+          <h2 class="text-brand-primary mb-3">Current Process Updates</h2>
+          <p>Important information for new employees. Last reviewed: <strong>February 2025</strong>.</p>
+        </div>
+      </div>
+      <div class="row g-4">
+        <div class="col-md-6">
+          <div class="card h-100 border-start border-4 border-warning">
+            <div class="card-body">
+              <h3 class="h5 card-title">
+                <i class="bi bi-exclamation-triangle-fill text-warning me-2" aria-hidden="true"></i>Update: New Digital I-9 Form
+              </h3>
+              <p class="card-text">
+                Starting March 1, 2025, all new employees must complete the I-9 verification
+                using our secure online portal (no paper forms). Your HR coordinator will
+                send the link before your start date.
+              </p>
+              <span class="badge bg-light text-dark border">Effective: 03/01/2025</span>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-6">
+          <div class="card h-100 border-start border-4 border-success">
+            <div class="card-body">
+              <h3 class="h5 card-title">
+                <i class="bi bi-info-circle-fill text-success me-2" aria-hidden="true"></i>Reminder: First-Day Checklist
+              </h3>
+              <p class="card-text">
+                Please bring a valid ID and your signed emergency contact form. Your laptop and
+                building access badge will be ready at the front desk on your first morning.
+              </p>
+              <span class="badge bg-light text-dark border">Updated: 02/15/2025</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="row mt-4">
+        <div class="col text-center">
+          <p class="small text-muted mb-0">
+            <i class="bi bi-person-circle me-1" aria-hidden="true"></i>
+            Page owner: HR Onboarding Team · For questions, see Contact section.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       FOOTER – contact info and social links
+  ============================================================ -->
+  <footer id="contact" class="bg-brand-primary text-white py-4 mt-3">
+    <div class="container">
+      <div class="row g-4">
+        <div class="col-md-6">
+          <h2 class="h5 text-white mb-3">Contact HR Onboarding</h2>
+          <p class="mb-1">
+            <i class="bi bi-envelope-fill me-2" aria-hidden="true"></i>
+            <a href="mailto:onboarding@company.com" class="footer-link">onboarding@company.com</a>
+          </p>
+          <p class="mb-1">
+            <i class="bi bi-telephone-fill me-2" aria-hidden="true"></i>
+            <a href="tel:+15551234567" class="footer-link">+1 (555) 123-4567</a>
+          </p>
+          <p class="mb-0">
+            <i class="bi bi-clock-fill me-2" aria-hidden="true"></i>
+            Monday–Friday, 8:00 AM – 5:00 PM
+          </p>
+        </div>
+        <div class="col-md-6">
+          <h2 class="h5 text-white mb-3">Connect with us</h2>
+          <ul class="list-inline">
+            <li class="list-inline-item me-3">
+              <a href="#" class="footer-link" aria-label="HR internal portal">
+                <i class="bi bi-microsoft fs-5 me-1" aria-hidden="true"></i>HR Portal
+              </a>
+            </li>
+            <li class="list-inline-item me-3">
+              <a href="#" class="footer-link" aria-label="Company LinkedIn page">
+                <i class="bi bi-linkedin fs-5 me-1" aria-hidden="true"></i>LinkedIn
+              </a>
+            </li>
+            <li class="list-inline-item">
+              <a href="#" class="footer-link" aria-label="Employee handbook">
+                <i class="bi bi-book fs-5 me-1" aria-hidden="true"></i>Handbook
+              </a>
+            </li>
+          </ul>
+          <p class="small text-white-50 mt-3 mb-0">
+            © 2025 Human Resources. All rights reserved. <br>
+            This page follows our Website Standards Policy (accessibility, content, privacy).
+          </p>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Bootstrap JS bundle (for navbar toggle) -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+  <script>
+    /* ============================================================
+       NEW FEATURE 1: WORKFLOW / PROCESS-STATUS DISPLAY
+       ------------------------------------------------------------
+       Data model for the 5 onboarding steps. In production this
+       would come from an HR API; here it is hard-coded for Draft 2.
+       status: "completed" | "active" | "pending"
+    ============================================================ */
+    const workflowData = [
+      {
+        id: 1,
+        label: "Welcome & paperwork",
+        status: "completed",
+        title: "Step 1: Welcome & paperwork",
+        desc: "You've received your welcome email and completed tax forms, direct deposit, and emergency contacts. HR has confirmed your documents are on file.",
+        duration: "Typical duration: 45 minutes",
+        owner: "Owner: HR Coordinator"
+      },
+      {
+        id: 2,
+        label: "Account setup",
+        status: "completed",
+        title: "Step 2: Account setup",
+        desc: "Your email, single sign-on, VPN, and building badge have been created. IT security training is complete.",
+        duration: "Typical duration: 1 hour",
+        owner: "Owner: IT Service Desk"
+      },
+      {
+        id: 3,
+        label: "Orientation",
+        status: "active",
+        title: "Step 3: Orientation",
+        desc: "Attend the HR orientation session (virtual or on-site). You'll review company policies, benefits enrollment, and workplace safety. Bring your government-issued ID.",
+        duration: "Typical duration: 2 hours",
+        owner: "Owner: HR Onboarding Team"
+      },
+      {
+        id: 4,
+        label: "Team introduction",
+        status: "pending",
+        title: "Step 4: Team introduction",
+        desc: "Meet your manager and team, receive your role-specific onboarding plan, and get a tour of your workspace and key tools.",
+        duration: "Typical duration: 1.5 hours",
+        owner: "Owner: Hiring Manager"
+      },
+      {
+        id: 5,
+        label: "First-week check-in",
+        status: "pending",
+        title: "Step 5: First-week check-in",
+        desc: "A 30-minute check-in with HR to confirm access, answer questions, and complete any remaining paperwork. Your 30-day goals will be set with your manager.",
+        duration: "Typical duration: 30 minutes",
+        owner: "Owner: HR Business Partner"
+      }
+    ];
+
+    // Map status to display label and CSS class
+    const statusMap = {
+      completed: { label: "Completed", badgeClass: "bg-success text-white" },
+      active:    { label:

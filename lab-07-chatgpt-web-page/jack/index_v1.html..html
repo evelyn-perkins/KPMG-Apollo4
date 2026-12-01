@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HR Onboarding · Employee First Day</title>
+  <!-- Bootstrap 5 CSS (CDN) -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <!-- Bootstrap Icons (optional, for visual affordance) -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <!-- Custom CSS: minimal overrides to align with brand & accessibility policy -->
+  <style>
+    /* Policy: use approved neutral colors & sufficient contrast */
+    body {
+      background-color: #f8f9fa;      /* light neutral */
+      font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+      color: #212529;                /* dark gray, contrast > 4.5:1 */
+    }
+    /* Brand accent (simulated approved primary color) */
+    .bg-brand-primary {
+      background-color: #0b3b5c !important; /* deep blue, good contrast with white */
+    }
+    .text-brand-primary {
+      color: #0b3b5c !important;
+    }
+    .btn-brand {
+      background-color: #0b3b5c;
+      color: #ffffff;
+      border: 1px solid #0b3b5c;
+    }
+    .btn-brand:hover,
+    .btn-brand:focus {
+      background-color: #092e47;
+      border-color: #092e47;
+      color: #ffffff;
+    }
+    /* Accessibility: visible keyboard focus */
+    a:focus-visible,
+    button:focus-visible,
+    .btn:focus-visible,
+    .form-control:focus-visible {
+      outline: 3px solid #ffbf47 !important; /* high-visibility focus ring */
+      outline-offset: 2px;
+    }
+    /* Ensure text on brand background meets contrast */
+    .text-white-50 {
+      color: rgba(255, 255, 255, 0.85) !important; /* better contrast than default 0.5 */
+    }
+    /* Hero section – plain background but consistent with policy (no decorative overload) */
+    .hero-section {
+      background: linear-gradient(135deg, #e9ecef 0%, #f1f3f5 100%);
+      border-bottom: 4px solid #0b3b5c;
+    }
+    /* Card borders and headings follow clean design */
+    .card {
+      border: 1px solid #dee2e6;
+      border-radius: 0.75rem;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.03);
+    }
+    /* Footer links – accessible contrast */
+    .footer-link {
+      color: #ffffff;
+      text-decoration: underline;
+      text-underline-offset: 2px;
+    }
+    .footer-link:hover {
+      color: #ffd966;
+    }
+    /* Ensure body text size at least 16px (Bootstrap default is 16px) */
+    body, p, li, .card-text {
+      font-size: 1rem;
+      line-height: 1.6;
+    }
+    h1, h2, h3 {
+      font-weight: 600;
+    }
+    /* Responsive spacing */
+    @media (max-width: 576px) {
+      .hero-section h1 {
+        font-size: 2rem;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ============================================================
+       NAVIGATION BAR – Home, About, Contact (Bootstrap navbar)
+       Policy: consistent primary navigation, descriptive links
+  ============================================================ -->
+  <nav class="navbar navbar-expand-lg navbar-dark bg-brand-primary" aria-label="Main navigation">
+    <div class="container">
+      <a class="navbar-brand fw-bold" href="#home">
+        <i class="bi bi-person-badge me-2" aria-hidden="true"></i>HR Onboarding
+      </a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarMain"
+              aria-controls="navbarMain" aria-expanded="false" aria-label="Toggle navigation">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <div class="collapse navbar-collapse" id="navbarMain">
+        <ul class="navbar-nav ms-auto mb-2 mb-lg-0">
+          <li class="nav-item"><a class="nav-link active" aria-current="page" href="#home">Home</a></li>
+          <li class="nav-item"><a class="nav-link" href="#about">About</a></li>
+          <li class="nav-item"><a class="nav-link" href="#contact">Contact</a></li>
+        </ul>
+      </div>
+    </div>
+  </nav>
+
+  <!-- ============================================================
+       HERO SECTION – explains organization and process
+       Policy: clear purpose, descriptive headings, plain language
+  ============================================================ -->
+  <header id="home" class="hero-section py-5">
+    <div class="container">
+      <div class="row align-items-center">
+        <div class="col-lg-8 mx-auto text-center">
+          <h1 class="display-5 fw-semibold text-brand-primary mb-3">
+            Welcome to Human Resources Onboarding
+          </h1>
+          <p class="lead mb-4">
+            We’re here to make your first days smooth, informative, and welcoming.
+            This page guides new employees through the essential steps of joining our organization.
+          </p>
+          <a href="#about" class="btn btn-brand btn-lg px-4 me-2 mb-2">
+            Learn about the process <i class="bi bi-arrow-down-circle ms-1" aria-hidden="true"></i>
+          </a>
+          <a href="#contact" class="btn btn-outline-secondary btn-lg px-4 mb-2">
+            Contact HR <i class="bi bi-envelope ms-1" aria-hidden="true"></i>
+          </a>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ============================================================
+       ABOUT THE PROCESS – who uses it and why
+       Policy: accurate, plain language, descriptive headings
+  ============================================================ -->
+  <section id="about" class="py-5">
+    <div class="container">
+      <div class="row mb-4">
+        <div class="col-lg-8 mx-auto text-center">
+          <h2 class="text-brand-primary mb-3">About the Onboarding Process</h2>
+          <p class="mb-4">
+            The onboarding process is used by <strong>all new employees</strong> and their <strong>HR representatives</strong>
+            to ensure a consistent, compliant, and supportive start. It helps you complete required paperwork,
+            understand company policies, set up accounts, and connect with your team.
+          </p>
+        </div>
+      </div>
+      <div class="row g-4">
+        <!-- Card 1 – Who uses it -->
+        <div class="col-md-4">
+          <div class="card h-100">
+            <div class="card-body">
+              <h3 class="h5 card-title">
+                <i class="bi bi-people-fill text-brand-primary me-2" aria-hidden="true"></i>Who uses it?
+              </h3>
+              <p class="card-text">
+                New employees (full-time, part-time, and contractors) use this process to complete
+                pre-boarding and first-week tasks. HR business partners and onboarding coordinators
+                use it to track progress and provide support.
+              </p>
+            </div>
+          </div>
+        </div>
+        <!-- Card 2 – Why -->
+        <div class="col-md-4">
+          <div class="card h-100">
+            <div class="card-body">
+              <h3 class="h5 card-title">
+                <i class="bi bi-check-circle-fill text-brand-primary me-2" aria-hidden="true"></i>Why does it matter?
+              </h3>
+              <p class="card-text">
+                A structured onboarding reduces time-to-productivity, ensures legal and policy
+                compliance, and helps you feel welcomed and supported from day one.
+              </p>
+            </div>
+          </div>
+        </div>
+        <!-- Card 3 – What to expect -->
+        <div class="col-md-4">
+          <div class="card h-100">
+            <div class="card-body">
+              <h3 class="h5 card-title">
+                <i class="bi bi-calendar-check-fill text-brand-primary me-2" aria-hidden="true"></i>What to expect
+              </h3>
+              <ul class="list-unstyled mt-2 mb-0">
+                <li class="mb-2"><i class="bi bi-dot" aria-hidden="true"></i> Welcome email with first-day instructions</li>
+                <li class="mb-2"><i class="bi bi-dot" aria-hidden="true"></i> Digital paperwork (tax forms, direct deposit)</li>
+                <li class="mb-2"><i class="bi bi-dot" aria-hidden="true"></i> IT account setup and security training</li>
+                <li class="mb-0"><i class="bi bi-dot" aria-hidden="true"></i> Orientation session and team introduction</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       PROCESS UPDATES / CURRENT INFORMATION
+       Policy: accurate, current, plain-language, clear owner
+  ============================================================ -->
+  <section id="updates" class="py-5 bg-light">
+    <div class="container">
+      <div class="row mb-4">
+        <div class="col-lg-8 mx-auto text-center">
+          <h2 class="text-brand-primary mb-3">Current Process Updates</h2>
+          <p>Important information for new employees. Last reviewed: <strong>February 2025</strong>.</p>
+        </div>
+      </div>
+      <div class="row g-4">
+        <div class="col-md-6">
+          <div class="card h-100 border-start border-4 border-warning">
+            <div class="card-body">
+              <h3 class="h5 card-title">
+                <i class="bi bi-exclamation-triangle-fill text-warning me-2" aria-hidden="true"></i>Update: New Digital I-9 Form
+              </h3>
+              <p class="card-text">
+                Starting March 1, 2025, all new employees must complete the I-9 verification
+                using our secure online portal (no paper forms). Your HR coordinator will
+                send the link before your start date.
+              </p>
+              <span class="badge bg-light text-dark border">Effective: 03/01/2025</span>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-6">
+          <div class="card h-100 border-start border-4 border-success">
+            <div class="card-body">
+              <h3 class="h5 card-title">
+                <i class="bi bi-info-circle-fill text-success me-2" aria-hidden="true"></i>Reminder: First-Day Checklist
+              </h3>
+              <p class="card-text">
+                Please bring a valid ID and your signed emergency contact form. Your laptop and
+                building access badge will be ready at the front desk on your first morning.
+              </p>
+              <span class="badge bg-light text-dark border">Updated: 02/15/2025</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="row mt-4">
+        <div class="col text-center">
+          <p class="small text-muted mb-0">
+            <i class="bi bi-person-circle me-1" aria-hidden="true"></i>
+            Page owner: HR Onboarding Team · For questions, see Contact section.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       FOOTER – contact info and social links
+       Policy: contact information easily locatable
+  ============================================================ -->
+  <footer id="contact" class="bg-brand-primary text-white py-4 mt-3">
+    <div class="container">
+      <div class="row g-4">
+        <!-- Contact details -->
+        <div class="col-md-6">
+          <h2 class="h5 text-white mb-3">Contact HR Onboarding</h2>
+          <p class="mb-1">
+            <i class="bi bi-envelope-fill me-2" aria-hidden="true"></i>
+            <a href="mailto:onboarding@company.com" class="footer-link">onboarding@company.com</a>
+          </p>
+          <p class="mb-1">
+            <i class="bi bi-telephone-fill me-2" aria-hidden="true"></i>
+            <a href="tel:+15551234567" class="footer-link">+1 (555) 123-4567</a>
+          </p>
+          <p class="mb-0">
+            <i class="bi bi-clock-fill me-2" aria-hidden="true"></i>
+            Monday–Friday, 8:00 AM – 5:00 PM
+          </p>
+        </div>
+        <!-- Social / additional links -->
+        <div class="col-md-6">
+          <h2 class="h5 text-white mb-3">Connect with us</h2>
+          <ul class="list-inline">
+            <li class="list-inline-item me-3">
+              <a href="#" class="footer-link" aria-label="HR internal portal">
+                <i class="bi bi-microsoft fs-5 me-1" aria-hidden="true"></i>HR Portal
+              </a>
+            </li>
+            <li class="list-inline-item me-3">
+              <a href="#" class="footer-link" aria-label="Company LinkedIn page">
+                <i class="bi bi-linkedin fs-5 me-1" aria-hidden="true"></i>LinkedIn
+              </a>
+            </li>
+            <li class="list-inline-item">
+              <a href="#" class="footer-link" aria-label="Employee handbook">
+                <i class="bi bi-book fs-5 me-1" aria-hidden="true"></i>Handbook
+              </a>
+            </li>
+          </ul>
+          <p class="small text-white-50 mt-3 mb-0">
+            © 2025 Human Resources. All rights reserved. <br>
+            This page follows our Website Standards Policy (accessibility, content, privacy).
+          </p>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Bootstrap JS bundle (for navbar toggle) -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+  <!-- No client-side custom JS needed for this simple version -->
+</body>
+</html>
