@@ -1,0 +1,808 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Summit Wealth Advisors investment research request workflow and tracker.">
+  <title>Summit Wealth Advisors | Investment Research Requests</title>
+
+  <!-- Bootstrap provides the responsive grid, spacing, forms, table, and mobile navigation. -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+
+  <style>
+    /* Illustrative brand palette; replace with approved firm brand standards before publication. */
+    :root {
+      --summit-navy: #142b45;
+      --summit-blue: #2e607f;
+      --summit-teal: #dceeea;
+      --summit-cream: #f6f7f5;
+      --summit-ink: #203040;
+    }
+    html { scroll-behavior: smooth; }
+    body {
+      color: var(--summit-ink);
+      background: #fff;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+      line-height: 1.65;
+    }
+    .navbar, footer { background: var(--summit-navy); }
+    .navbar-brand { font-weight: 750; letter-spacing: .02em; }
+    .navbar .nav-link { color: #f5f8fb; }
+    .navbar .nav-link:hover, .navbar .nav-link:focus { color: #cce6e2; }
+    .brand-mark {
+      display: inline-grid; place-items: center; width: 2rem; height: 2rem;
+      margin-right: .45rem; border: 1px solid rgba(255,255,255,.75);
+      border-radius: .45rem; font-weight: 800;
+    }
+    .hero {
+      color: white;
+      background: radial-gradient(circle at 85% 20%, rgba(99,169,163,.28), transparent 28rem),
+                  linear-gradient(120deg, #142b45, #234d68);
+      padding: clamp(4rem, 9vw, 7.5rem) 0;
+    }
+    .hero .eyebrow, .section-kicker {
+      text-transform: uppercase; letter-spacing: .12em; font-size: .8rem; font-weight: 750;
+    }
+    .hero .eyebrow { color: #cce6e2; }
+    .hero h1 { max-width: 780px; font-weight: 750; line-height: 1.12; }
+    .hero p { max-width: 680px; color: #e8eff4; font-size: 1.12rem; }
+    .btn-light-custom {
+      background: #e0f0ec; color: #142b45; border: 2px solid #e0f0ec; font-weight: 650;
+    }
+    .btn-light-custom:hover { background: white; border-color: white; color: #142b45; }
+    .section-kicker { color: var(--summit-blue); }
+    .section-heading { color: var(--summit-navy); font-weight: 750; }
+    .soft-section { background: var(--summit-cream); }
+    .info-card {
+      height: 100%; border: 1px solid #dce3e8; border-radius: 1rem;
+      padding: 1.5rem; background: white; box-shadow: 0 .25rem 1.25rem rgba(20,43,69,.045);
+    }
+    .step-number {
+      display: inline-grid; place-items: center; width: 2.5rem; height: 2.5rem;
+      border-radius: .75rem; background: var(--summit-teal); color: var(--summit-navy); font-weight: 800;
+    }
+    .status-pill {
+      display: inline-block; padding: .25rem .65rem; border-radius: 999px;
+      background: #e7eef5; color: #244a68; font-size: .82rem; font-weight: 700;
+    }
+    .status-pill.review { background: #fff0d7; color: #704c13; }
+    .status-pill.followup { background: #e2f2e8; color: #245d3c; }
+    .status-pill.complete { background: #e5e7eb; color: #374151; }
+    .note-panel {
+      border-left: 4px solid var(--summit-blue); background: #eef5f7;
+      padding: 1rem 1.25rem; border-radius: 0 .75rem .75rem 0;
+    }
+    .form-control:focus, .form-select:focus, .btn:focus-visible, a:focus-visible {
+      outline: 3px solid #70b9b0; outline-offset: 2px; box-shadow: none;
+    }
+    footer { color: #eaf0f5; }
+    footer a { color: #cce6e2; }
+    footer a:hover { color: white; }
+    .small-muted { color: #5b6b79; }
+    .table thead th { white-space: nowrap; }
+    .metric-card { border: 1px solid #dce3e8; border-radius: .9rem; padding: 1rem; background: white; height: 100%; }
+    .metric-value { color: var(--summit-navy); font-size: 1.7rem; font-weight: 800; line-height: 1.2; }
+    .required-note { font-size: .9rem; color: #5b6b79; }
+  </style>
+</head>
+
+<body>
+  <!-- CORE CONTENT FROM DRAFT 1: responsive navigation and the firm introduction. -->
+  <nav class="navbar navbar-expand-lg navbar-dark sticky-top" aria-label="Main navigation">
+    <div class="container">
+      <a class="navbar-brand d-flex align-items-center" href="#home">
+        <span class="brand-mark" aria-hidden="true">S</span> Summit Wealth Advisors
+      </a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav"
+        aria-controls="mainNav" aria-expanded="false" aria-label="Toggle navigation">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <div class="collapse navbar-collapse" id="mainNav">
+        <ul class="navbar-nav ms-auto align-items-lg-center gap-lg-2">
+          <li class="nav-item"><a class="nav-link" href="#home">Home</a></li>
+          <li class="nav-item"><a class="nav-link" href="#about">About</a></li>
+          <li class="nav-item"><a class="nav-link" href="#updates">Process Updates</a></li>
+          <li class="nav-item"><a class="nav-link" href="#contact">Contact</a></li>
+        </ul>
+      </div>
+    </div>
+  </nav>
+
+  <!-- CORE CONTENT FROM DRAFT 1: hero explains the organization and process. -->
+  <header class="hero" id="home">
+    <div class="container">
+      <div class="row align-items-center g-5">
+        <div class="col-lg-8">
+          <div class="eyebrow mb-3">Investment research coordination</div>
+          <h1 class="display-4 mb-4">A clearer path from research request to follow-up.</h1>
+          <p class="mb-4">Summit Wealth Advisors helps advisors, planning associates, and clients keep investment research requests organized—from initial submission and review to preparation, delivery, and next steps.</p>
+          <a class="btn btn-light-custom btn-lg me-2 mb-2" href="#new-request">Submit a research request</a>
+          <a class="btn btn-outline-light btn-lg mb-2" href="#updates">Find a request</a>
+        </div>
+        <div class="col-lg-4">
+          <div class="info-card">
+            <div class="section-kicker mb-2">The goal</div>
+            <h2 class="h4 section-heading">One visible workflow</h2>
+            <p class="mb-3">Replace scattered email threads, spreadsheets, and separate notes with a shared view of request status, ownership, priority, and follow-up.</p>
+            <ul class="mb-0 ps-3">
+              <li>Know what stage a request is in</li>
+              <li>Make next steps easier to identify</li>
+              <li>Keep follow-up from slipping through the cracks</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- CORE CONTENT FROM DRAFT 1: who uses the process and why it matters. -->
+  <section class="py-5" id="about">
+    <div class="container py-4">
+      <div class="row g-5 align-items-start">
+        <div class="col-lg-5">
+          <div class="section-kicker mb-2">About the process</div>
+          <h2 class="section-heading display-6 mb-3">Keep research requests moving.</h2>
+          <p>Investment questions can require research, internal review, preparation of a clear response, and a planned follow-up. A consistent process gives the team a shared understanding of what has been requested and what still needs attention.</p>
+          <div class="note-panel mt-4">
+            <strong>Demonstration notice:</strong> This is a client-side prototype, not a live request-management system. Example records are fictional, and new records remain in this browser page only.
+          </div>
+        </div>
+        <div class="col-lg-7">
+          <div class="row g-3">
+            <div class="col-md-6"><article class="info-card">
+              <div class="step-number mb-3" aria-hidden="true">01</div>
+              <h3 class="h5 section-heading">Financial advisors</h3>
+              <p class="mb-0">Submit research questions, explain the business context, and review findings before discussing them with a client.</p>
+            </article></div>
+            <div class="col-md-6"><article class="info-card">
+              <div class="step-number mb-3" aria-hidden="true">02</div>
+              <h3 class="h5 section-heading">Planning associates</h3>
+              <p class="mb-0">Organize incoming requests, confirm details, coordinate research, and track due dates and follow-up tasks.</p>
+            </article></div>
+            <div class="col-md-6"><article class="info-card">
+              <div class="step-number mb-3" aria-hidden="true">03</div>
+              <h3 class="h5 section-heading">Clients</h3>
+              <p class="mb-0">Receive clear communication about the question being reviewed and the next update or discussion expected.</p>
+            </article></div>
+            <div class="col-md-6"><article class="info-card">
+              <div class="step-number mb-3" aria-hidden="true">04</div>
+              <h3 class="h5 section-heading">Why it helps</h3>
+              <p class="mb-0">A consistent record can make prioritization, ownership, progress checks, and timely follow-up easier to manage.</p>
+            </article></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CORE CONTENT FROM DRAFT 1: workflow stages remain in Draft 2. -->
+  <section class="soft-section py-5" id="process">
+    <div class="container py-4">
+      <div class="section-kicker mb-2">How it works</div>
+      <h2 class="section-heading display-6 mb-4">Four stages, from intake to follow-up</h2>
+      <div class="row g-3">
+        <div class="col-sm-6 col-xl-3"><article class="info-card">
+          <div class="step-number mb-3">1</div><h3 class="h5 section-heading">Submit</h3>
+          <p class="mb-0">Record the research question, requester, purpose, priority, and desired response date.</p>
+        </article></div>
+        <div class="col-sm-6 col-xl-3"><article class="info-card">
+          <div class="step-number mb-3">2</div><h3 class="h5 section-heading">Review</h3>
+          <p class="mb-0">Check that the request is clear, identify an owner, and agree on urgency and scope.</p>
+        </article></div>
+        <div class="col-sm-6 col-xl-3"><article class="info-card">
+          <div class="step-number mb-3">3</div><h3 class="h5 section-heading">Prepare</h3>
+          <p class="mb-0">Gather relevant information, prepare findings, and complete any required internal review.</p>
+        </article></div>
+        <div class="col-sm-6 col-xl-3"><article class="info-card">
+          <div class="step-number mb-3">4</div><h3 class="h5 section-heading">Follow up</h3>
+          <p class="mb-0">Share the approved response through the appropriate channel and record the next step or completion.</p>
+        </article></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- NEW FEATURE 1: structured request form with required fields, validation, and confirmation. -->
+  <section class="py-5" id="new-request">
+    <div class="container py-4">
+      <div class="row g-4 align-items-start">
+        <div class="col-lg-5">
+          <div class="section-kicker mb-2">Improvement 1</div>
+          <h2 class="section-heading display-6 mb-3">Submit a research request</h2>
+          <p>A consistent intake form captures the key details at the start, reducing clarification emails and helping the team prioritize and assign work.</p>
+          <div class="note-panel">
+            <strong>Privacy reminder:</strong> This sample form is for workflow testing only. Do not enter client names, account numbers, holdings, or other confidential personal or financial information.
+          </div>
+        </div>
+        <div class="col-lg-7">
+          <form id="requestForm" class="info-card needs-validation" novalidate>
+            <p class="required-note mb-3">Fields marked with <span aria-hidden="true">*</span> are required.</p>
+            <div class="row g-3">
+              <div class="col-md-8">
+                <label for="requestTitle" class="form-label">Research topic <span aria-hidden="true">*</span></label>
+                <input class="form-control" id="requestTitle" name="requestTitle" required maxlength="100"
+                  placeholder="e.g., Compare short-duration bond funds">
+                <div class="invalid-feedback">Enter a concise research topic (up to 100 characters).</div>
+              </div>
+              <div class="col-md-4">
+                <label for="requesterRole" class="form-label">Requester role <span aria-hidden="true">*</span></label>
+                <select class="form-select" id="requesterRole" name="requesterRole" required>
+                  <option value="">Choose role</option>
+                  <option>Financial advisor</option>
+                  <option>Planning associate</option>
+                  <option>Client</option>
+                </select>
+                <div class="invalid-feedback">Choose a requester role.</div>
+              </div>
+              <div class="col-md-6">
+                <label for="requestOwner" class="form-label">Assigned owner <span aria-hidden="true">*</span></label>
+                <input class="form-control" id="requestOwner" name="requestOwner" required maxlength="60"
+                  placeholder="e.g., Research team">
+                <div class="invalid-feedback">Enter the person or team responsible.</div>
+              </div>
+              <div class="col-md-6">
+                <label for="requestDueDate" class="form-label">Requested due date <span aria-hidden="true">*</span></label>
+                <input class="form-control" type="date" id="requestDueDate" name="requestDueDate" required>
+                <div class="invalid-feedback">Choose today or a future due date.</div>
+              </div>
+              <div class="col-md-6">
+                <label for="requestPriority" class="form-label">Priority <span aria-hidden="true">*</span></label>
+                <select class="form-select" id="requestPriority" name="requestPriority" required>
+                  <option value="">Choose priority</option>
+                  <option>Normal</option>
+                  <option>High</option>
+                  <option>Time-sensitive</option>
+                </select>
+                <div class="invalid-feedback">Choose a priority.</div>
+              </div>
+              <div class="col-md-6">
+                <label for="requestStatus" class="form-label">Initial status</label>
+                <select class="form-select" id="requestStatus" name="requestStatus">
+                  <option>Submitted</option>
+                  <option>Under review</option>
+                </select>
+              </div>
+              <div class="col-12">
+                <label for="requestPurpose" class="form-label">Purpose / context <span aria-hidden="true">*</span></label>
+                <textarea class="form-control" id="requestPurpose" name="requestPurpose" rows="3" required maxlength="500"
+                  placeholder="Describe the research question and intended use. Do not include identifying client data."></textarea>
+                <div class="invalid-feedback">Add a brief purpose or context (up to 500 characters).</div>
+              </div>
+              <div class="col-12 d-flex flex-wrap gap-2">
+                <button class="btn btn-primary" type="submit">Submit request</button>
+                <button class="btn btn-outline-secondary" type="reset">Clear form</button>
+              </div>
+            </div>
+          </form>
+          <div id="formConfirmation" class="alert alert-success mt-3 d-none" role="status" aria-live="polite"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- NEW FEATURE 2: searchable/filterable table with status and due-date monitoring. -->
+  <section class="soft-section py-5" id="updates">
+    <div class="container py-4">
+      <div class="row align-items-end g-3 mb-4">
+        <div class="col-lg-8">
+          <div class="section-kicker mb-2">Improvement 2 · Process updates</div>
+          <h2 class="section-heading display-6 mb-2">Search and monitor requests</h2>
+          <p class="mb-0">Search by request topic, ID, requester role, or owner; then filter by status and priority to focus on the work that needs attention.</p>
+        </div>
+        <div class="col-lg-4 text-lg-end"><span class="small-muted">Illustrative sample data</span></div>
+      </div>
+
+      <!-- NEW FEATURE 3: interactive workflow dashboard; counts are recalculated after submissions and status changes. -->
+      <div class="row g-3 mb-4" aria-label="Workflow dashboard">
+        <div class="col-6 col-lg"><div class="metric-card"><div class="small-muted">Total requests</div><div class="metric-value" id="metricTotal">3</div></div></div>
+        <div class="col-6 col-lg"><div class="metric-card"><div class="small-muted">Pending</div><div class="metric-value" id="metricPending">1</div><div class="small-muted small">Submitted</div></div></div>
+        <div class="col-6 col-lg"><div class="metric-card"><div class="small-muted">In progress</div><div class="metric-value" id="metricProgress">2</div></div></div>
+        <div class="col-6 col-lg"><div class="metric-card"><div class="small-muted">Completed</div><div class="metric-value" id="metricCompleted">0</div></div></div>
+        <div class="col-6 col-lg"><div class="metric-card"><div class="small-muted">Overdue</div><div class="metric-value" id="metricOverdue">1</div></div></div>
+      </div>
+      <p class="small-muted mb-4">Dashboard counts cover all requests, regardless of current table search or filters. Pending means “Submitted”; in progress includes “Under review,” “In preparation,” and “Follow-up due.”</p>
+
+      <div class="info-card mb-3">
+        <div class="row g-3 align-items-end">
+          <div class="col-lg-5">
+            <label for="searchRequests" class="form-label">Search requests</label>
+            <input type="search" class="form-control" id="searchRequests" placeholder="Search topic, ID, role, or owner">
+          </div>
+          <div class="col-sm-6 col-lg-3">
+            <label for="filterStatus" class="form-label">Filter by status</label>
+            <select class="form-select" id="filterStatus">
+              <option value="">All statuses</option>
+              <option>Submitted</option>
+              <option>Under review</option>
+              <option>In preparation</option>
+              <option>Follow-up due</option>
+              <option>Completed</option>
+            </select>
+          </div>
+          <div class="col-sm-6 col-lg-2">
+            <label for="filterPriority" class="form-label">Filter by priority</label>
+            <select class="form-select" id="filterPriority">
+              <option value="">All priorities</option>
+              <option>Normal</option>
+              <option>High</option>
+              <option>Time-sensitive</option>
+            </select>
+          </div>
+          <div class="col-lg-2 d-grid">
+            <button type="button" id="clearFilters" class="btn btn-outline-secondary">Clear filters</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- NEW FEATURE 4: request-prioritization helper; supports task management only, not investment recommendations. -->
+      <div class="info-card mb-3" id="prioritizer">
+        <div class="row g-4 align-items-start">
+          <div class="col-lg-4">
+            <div class="section-kicker mb-2">Improvement 4</div>
+            <h3 class="h4 section-heading">Prioritize a request</h3>
+            <p class="mb-0">Choose a request and provide task urgency and business importance. The helper considers these inputs and the request due date to suggest a workflow priority.</p>
+          </div>
+          <div class="col-lg-8">
+            <div class="row g-3">
+              <div class="col-12">
+                <label class="form-label" for="priorityRequest">Investment research request</label>
+                <select class="form-select" id="priorityRequest">
+                  <option value="">Select a request</option>
+                </select>
+              </div>
+              <div class="col-md-6">
+                <label class="form-label" for="taskUrgency">Task urgency</label>
+                <select class="form-select" id="taskUrgency">
+                  <option value="routine">Routine — no immediate dependency</option>
+                  <option value="soon">Soon — needed for upcoming work</option>
+                  <option value="immediate">Immediate — blocks a near-term commitment</option>
+                </select>
+              </div>
+              <div class="col-md-6">
+                <label class="form-label" for="taskImportance">Business importance</label>
+                <select class="form-select" id="taskImportance">
+                  <option value="standard">Standard — useful research</option>
+                  <option value="important">Important — supports a scheduled review</option>
+                  <option value="critical">Critical — required for a time-bound deliverable</option>
+                </select>
+              </div>
+              <div class="col-12">
+                <button class="btn btn-primary" type="button" id="suggestPriority">Suggest priority</button>
+              </div>
+            </div>
+            <div id="priorityResult" class="note-panel mt-3" role="status" aria-live="polite">
+              Select a request and task factors to receive a suggested priority and explanation.
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="table-responsive border rounded-4 bg-white">
+        <table class="table table-hover align-middle mb-0">
+          <caption class="visually-hidden">Investment research request list with request details, priority, due date, owner, and status.</caption>
+          <thead class="table-light">
+            <tr>
+              <th scope="col">Request / ID</th>
+              <th scope="col">Requester</th>
+              <th scope="col">Owner</th>
+              <th scope="col">Priority</th>
+              <th scope="col">Due date</th>
+              <th scope="col">Status</th>
+              <th scope="col">Update status</th>
+              <th scope="col">Action</th>
+            </tr>
+          </thead>
+          <tbody id="requestTableBody">
+            <!-- JavaScript renders request rows here. -->
+          </tbody>
+        </table>
+      </div>
+      <p id="tableMessage" class="small-muted mt-3 mb-0" aria-live="polite">Showing all requests.</p>
+      <p class="small-muted mt-2">Demo limitation: records are kept in page memory only and disappear when the page is refreshed. A production workflow would need approved secure storage, access controls, audit history, and privacy/security review.</p>
+
+      <!-- Request details panel is populated when a user selects View details. -->
+      <div id="requestDetails" class="note-panel mt-4 d-none" aria-live="polite"></div>
+    </div>
+  </section>
+
+  <!-- CORE CONTENT FROM DRAFT 1: contact section retained with clear fictional placeholders. -->
+  <section class="py-5" id="contact">
+    <div class="container py-3">
+      <div class="row g-4 align-items-center">
+        <div class="col-lg-8">
+          <div class="section-kicker mb-2">Contact</div>
+          <h2 class="section-heading display-6 mb-2">Questions about the process?</h2>
+          <p class="mb-0">For this fictional example, contact the Summit Wealth Advisors team through your firm's approved internal channel. Replace these details with verified business contact information before publishing.</p>
+        </div>
+        <div class="col-lg-4">
+          <div class="info-card">
+            <p class="mb-2"><strong>General inquiries</strong></p>
+            <p class="mb-1"><a href="mailto:info@example.com">info@example.com</a></p>
+            <p class="small-muted mb-0">Placeholder email — not a monitored Summit address.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CORE CONTENT FROM DRAFT 1: footer and educational-use disclaimer retained. -->
+  <footer class="py-4">
+    <div class="container">
+      <div class="row gy-3 align-items-center">
+        <div class="col-md-7">
+          <strong>Summit Wealth Advisors</strong>
+          <p class="small mb-0">A fictional example for demonstrating an investment research request process.</p>
+        </div>
+        <div class="col-md-5 text-md-end">
+          <a class="me-3" href="#home">Home</a><a class="me-3" href="#about">About</a><a href="#contact">Contact</a>
+        </div>
+      </div>
+      <hr class="border-light opacity-25 my-3">
+      <p class="small mb-0">This demonstration is for process illustration only and is not investment advice. Do not submit confidential, personal, or financial information through this page.</p>
+    </div>
+  </footer>
+
+  <!-- Bootstrap JavaScript supports the responsive navigation menu. -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+  <script>
+    // FICTIONAL STARTER DATA: all records are examples and remain in browser memory only.
+    const requests = [
+      {
+        id: 'R-104', title: 'Portfolio allocation review', role: 'Financial advisor',
+        owner: 'Research team', priority: 'High', dueDate: '2026-10-30',
+        status: 'Under review', purpose: 'Review allocation assumptions for a planning discussion.'
+      },
+      {
+        id: 'R-105', title: 'Fixed-income research summary', role: 'Planning associate',
+        owner: 'Investment research', priority: 'Normal', dueDate: '2026-11-04',
+        status: 'In preparation', purpose: 'Compile a high-level summary of fixed-income research.'
+      },
+      {
+        id: 'R-106', title: 'Client meeting follow-up', role: 'Financial advisor',
+        owner: 'Planning team', priority: 'Time-sensitive', dueDate: '2026-10-27',
+        status: 'Follow-up due', purpose: 'Prepare follow-up topics after a review meeting.'
+      }
+    ];
+    let nextRequestNumber = 107;
+    const statuses = ['Submitted', 'Under review', 'In preparation', 'Follow-up due', 'Completed'];
+
+    const form = document.getElementById('requestForm');
+    const titleInput = document.getElementById('requestTitle');
+    const dueDateInput = document.getElementById('requestDueDate');
+    const confirmation = document.getElementById('formConfirmation');
+    const searchInput = document.getElementById('searchRequests');
+    const statusFilter = document.getElementById('filterStatus');
+    const priorityFilter = document.getElementById('filterPriority');
+    const tableBody = document.getElementById('requestTableBody');
+    const tableMessage = document.getElementById('tableMessage');
+    const detailsPanel = document.getElementById('requestDetails');
+    const priorityRequest = document.getElementById('priorityRequest');
+    const priorityResult = document.getElementById('priorityResult');
+
+    function localTodayISO() {
+      const now = new Date();
+      const localDate = new Date(now.getTime() - now.getTimezoneOffset() * 60000);
+      return localDate.toISOString().slice(0, 10);
+    }
+    dueDateInput.min = localTodayISO();
+
+    function statusClass(status) {
+      if (status === 'Under review') return 'review';
+      if (status === 'Follow-up due') return 'followup';
+      if (status === 'Completed') return 'complete';
+      return '';
+    }
+
+    function formatDate(isoDate) {
+      if (!isoDate) return '—';
+      const parts = isoDate.split('-').map(Number);
+      return new Date(parts[0], parts[1] - 1, parts[2]).toLocaleDateString(undefined, {
+        year: 'numeric', month: 'short', day: 'numeric'
+      });
+    }
+
+    function isOverdue(request) {
+      return request.status !== 'Completed' && request.dueDate < localTodayISO();
+    }
+
+    function makeCell(text) {
+      const cell = document.createElement('td');
+      cell.textContent = text;
+      return cell;
+    }
+
+    // NEW FEATURE 3: dashboard counts all requests, not only the currently filtered table rows.
+    function renderDashboard() {
+      const total = requests.length;
+      const pending = requests.filter(r => r.status === 'Submitted').length;
+      const inProgress = requests.filter(r => ['Under review', 'In preparation', 'Follow-up due'].includes(r.status)).length;
+      const completed = requests.filter(r => r.status === 'Completed').length;
+      const overdue = requests.filter(isOverdue).length;
+      document.getElementById('metricTotal').textContent = total;
+      document.getElementById('metricPending').textContent = pending;
+      document.getElementById('metricProgress').textContent = inProgress;
+      document.getElementById('metricCompleted').textContent = completed;
+      document.getElementById('metricOverdue').textContent = overdue;
+    }
+
+    // Keep the prioritizer's request list synchronized after adding or changing requests.
+    function renderPriorityOptions() {
+      const previous = priorityRequest.value;
+      priorityRequest.replaceChildren();
+      const placeholder = document.createElement('option');
+      placeholder.value = '';
+      placeholder.textContent = 'Select a request';
+      priorityRequest.appendChild(placeholder);
+      requests.forEach(function (request) {
+        const option = document.createElement('option');
+        option.value = request.id;
+        option.textContent = request.id + ' — ' + request.title;
+        priorityRequest.appendChild(option);
+      });
+      if (requests.some(r => r.id === previous)) priorityRequest.value = previous;
+    }
+
+    // Search/filter applies to table rows; dashboard totals intentionally remain organization-wide.
+    function renderRequests() {
+      const term = searchInput.value.trim().toLowerCase();
+      const selectedStatus = statusFilter.value;
+      const selectedPriority = priorityFilter.value;
+      const filtered = requests.filter(function (request) {
+        const searchable = [request.id, request.title, request.role, request.owner, request.purpose].join(' ').toLowerCase();
+        return searchable.includes(term)
+          && (!selectedStatus || request.status === selectedStatus)
+          && (!selectedPriority || request.priority === selectedPriority);
+      });
+
+      tableBody.replaceChildren();
+      if (filtered.length === 0) {
+        const row = document.createElement('tr');
+        const cell = makeCell('No requests match your search or filters. Try clearing a filter.');
+        cell.colSpan = 8;
+        cell.className = 'text-center py-4 small-muted';
+        row.appendChild(cell);
+        tableBody.appendChild(row);
+      } else {
+        filtered.forEach(function (request) {
+          const row = document.createElement('tr');
+          const requestCell = document.createElement('td');
+          const requestTitle = document.createElement('strong');
+          requestTitle.textContent = request.title;
+          const requestId = document.createElement('div');
+          requestId.className = 'small-muted';
+          requestId.textContent = request.id;
+          requestCell.append(requestTitle, requestId);
+
+          const roleCell = makeCell(request.role);
+          const ownerCell = makeCell(request.owner);
+
+          const priorityCell = document.createElement('td');
+          const priorityBadge = document.createElement('span');
+          priorityBadge.className = 'status-pill' + (request.priority === 'Time-sensitive' || request.priority === 'High' ? ' review' : '');
+          priorityBadge.textContent = request.priority;
+          priorityCell.appendChild(priorityBadge);
+
+          const dueCell = document.createElement('td');
+          dueCell.textContent = formatDate(request.dueDate);
+          if (isOverdue(request)) {
+            const overdueLabel = document.createElement('div');
+            overdueLabel.className = 'small text-danger fw-semibold';
+            overdueLabel.textContent = 'Past due';
+            dueCell.appendChild(overdueLabel);
+          }
+
+          const statusCell = document.createElement('td');
+          const statusBadge = document.createElement('span');
+          statusBadge.className = 'status-pill ' + statusClass(request.status);
+          statusBadge.textContent = request.status;
+          statusCell.appendChild(statusBadge);
+
+          // NEW FEATURE 3: authorized demo users can change status directly from the request row.
+          const updateCell = document.createElement('td');
+          const statusSelect = document.createElement('select');
+          statusSelect.className = 'form-select form-select-sm';
+          statusSelect.setAttribute('aria-label', 'Update status for ' + request.id);
+          statuses.forEach(function (status) {
+            const option = document.createElement('option');
+            option.value = status;
+            option.textContent = status;
+            statusSelect.appendChild(option);
+          });
+          statusSelect.value = request.status;
+          statusSelect.addEventListener('change', function () {
+            const oldStatus = request.status;
+            request.status = statusSelect.value;
+            renderAll();
+            tableMessage.textContent = request.id + ' status updated from "' + oldStatus + '" to "' + request.status + '".';
+            if (priorityRequest.value === request.id) priorityResult.textContent = 'The selected request status is now "' + request.status + '". Recalculate the suggested priority if the task circumstances have changed.';
+          });
+          updateCell.appendChild(statusSelect);
+
+          const actionCell = document.createElement('td');
+          const viewButton = document.createElement('button');
+          viewButton.type = 'button';
+          viewButton.className = 'btn btn-sm btn-outline-primary';
+          viewButton.textContent = 'View details';
+          viewButton.setAttribute('aria-label', 'View details for ' + request.id + ': ' + request.title);
+          viewButton.addEventListener('click', function () { showDetails(request.id); });
+          actionCell.appendChild(viewButton);
+
+          row.append(requestCell, roleCell, ownerCell, priorityCell, dueCell, statusCell, updateCell, actionCell);
+          tableBody.appendChild(row);
+        });
+      }
+      tableMessage.textContent = 'Showing ' + filtered.length + ' of ' + requests.length + ' request(s).';
+    }
+
+    function showDetails(id) {
+      const request = requests.find(item => item.id === id);
+      if (!request) return;
+      detailsPanel.replaceChildren();
+      detailsPanel.classList.remove('d-none');
+      const heading = document.createElement('h3');
+      heading.className = 'h5 section-heading';
+      heading.textContent = request.id + ' — ' + request.title;
+      const list = document.createElement('dl');
+      list.className = 'row mb-0';
+      [
+        ['Requester role', request.role],
+        ['Assigned owner', request.owner],
+        ['Priority', request.priority],
+        ['Due date', formatDate(request.dueDate)],
+        ['Status', request.status],
+        ['Purpose / context', request.purpose]
+      ].forEach(function (entry) {
+        const term = document.createElement('dt');
+        term.className = 'col-sm-3';
+        term.textContent = entry[0];
+        const description = document.createElement('dd');
+        description.className = 'col-sm-9';
+        description.textContent = entry[1];
+        list.append(term, description);
+      });
+      detailsPanel.append(heading, list);
+      detailsPanel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+
+    // NEW FEATURE 4: task-priority recommendation uses only workflow urgency, due date, and business importance.
+    // It does not evaluate securities, portfolios, returns, or provide investment advice.
+    function suggestTaskPriority() {
+      const request = requests.find(r => r.id === priorityRequest.value);
+      if (!request) {
+        priorityResult.textContent = 'Please select an investment research request first.';
+        return;
+      }
+
+      const urgency = document.getElementById('taskUrgency').value;
+      const importance = document.getElementById('taskImportance').value;
+      const today = localTodayISO();
+      const daysUntilDue = Math.round((new Date(request.dueDate + 'T12:00:00') - new Date(today + 'T12:00:00')) / 86400000);
+      let score = 0;
+      const reasons = [];
+
+      if (urgency === 'immediate') { score += 3; reasons.push('The task is marked immediate and blocks a near-term commitment.'); }
+      else if (urgency === 'soon') { score += 2; reasons.push('The task is needed soon for upcoming work.'); }
+      else { reasons.push('The task is marked routine, with no immediate dependency.'); }
+
+      if (importance === 'critical') { score += 3; reasons.push('The business importance is marked critical for a time-bound deliverable.'); }
+      else if (importance === 'important') { score += 2; reasons.push('The request supports a scheduled review.'); }
+      else { reasons.push('The business importance is marked standard.'); }
+
+      if (daysUntilDue < 0) { score += 4; reasons.push('The due date has passed by ' + Math.abs(daysUntilDue) + ' day(s).'); }
+      else if (daysUntilDue === 0) { score += 4; reasons.push('The request is due today.'); }
+      else if (daysUntilDue <= 2) { score += 3; reasons.push('The due date is within the next two days.'); }
+      else if (daysUntilDue <= 5) { score += 2; reasons.push('The due date is within five days.'); }
+      else if (daysUntilDue <= 10) { score += 1; reasons.push('The due date is approaching within ten days.'); }
+      else { reasons.push('The due date is more than ten days away.'); }
+
+      let suggested;
+      if (request.status === 'Completed') {
+        suggested = 'No active priority needed';
+        reasons.unshift('This request is marked completed, so confirm any follow-up is closed before prioritizing it again.');
+      } else if (score >= 8) suggested = 'Time-sensitive';
+      else if (score >= 5) suggested = 'High';
+      else suggested = 'Normal';
+
+      priorityResult.replaceChildren();
+      const heading = document.createElement('h4');
+      heading.className = 'h5 section-heading';
+      heading.textContent = 'Suggested task priority: ' + suggested;
+      const summary = document.createElement('p');
+      summary.textContent = request.id + ' — ' + request.title + ' | Due ' + formatDate(request.dueDate) + ' | Current status: ' + request.status + '.';
+      const list = document.createElement('ul');
+      list.className = 'mb-2';
+      reasons.forEach(function (reason) {
+        const item = document.createElement('li');
+        item.textContent = reason;
+        list.appendChild(item);
+      });
+      const disclaimer = document.createElement('p');
+      disclaimer.className = 'small-muted mb-0';
+      disclaimer.textContent = 'This is a workflow triage suggestion based on the inputs above, not an automatic decision or investment advice. A team member should review the context and adjust as needed.';
+      priorityResult.append(heading, summary, list, disclaimer);
+    }
+
+    // NEW FEATURE 1 FROM DRAFT 2: validate, add to the in-memory request list, and confirm submission.
+    form.addEventListener('submit', function (event) {
+      event.preventDefault();
+      confirmation.classList.add('d-none');
+      form.classList.add('was-validated');
+
+      if (!form.checkValidity()) {
+        const firstInvalid = form.querySelector(':invalid');
+        if (firstInvalid) firstInvalid.focus();
+        return;
+      }
+      const dueDate = dueDateInput.value;
+      if (dueDate < localTodayISO()) {
+        dueDateInput.setCustomValidity('Due date cannot be in the past.');
+        dueDateInput.reportValidity();
+        dueDateInput.focus();
+        return;
+      }
+      dueDateInput.setCustomValidity('');
+
+      const request = {
+        id: 'R-' + nextRequestNumber++,
+        title: titleInput.value.trim(),
+        role: document.getElementById('requesterRole').value,
+        owner: document.getElementById('requestOwner').value.trim(),
+        priority: document.getElementById('requestPriority').value,
+        dueDate: dueDate,
+        status: document.getElementById('requestStatus').value,
+        purpose: document.getElementById('requestPurpose').value.trim()
+      };
+      if (!request.title || !request.owner || !request.purpose) return;
+
+      requests.unshift(request);
+      form.reset();
+      form.classList.remove('was-validated');
+      dueDateInput.min = localTodayISO();
+      searchInput.value = '';
+      statusFilter.value = '';
+      priorityFilter.value = '';
+      renderAll();
+
+      confirmation.textContent = 'Request ' + request.id + ' was added to this page’s demo tracker. Status: ' + request.status + '. Due date: ' + formatDate(request.dueDate) + '. No information was sent to a server.';
+      confirmation.classList.remove('d-none');
+      document.getElementById('updates').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+
+    dueDateInput.addEventListener('input', function () { dueDateInput.setCustomValidity(''); });
+
+    // Table search and filters update the visible rows immediately.
+    [searchInput, statusFilter, priorityFilter].forEach(function (control) {
+      control.addEventListener('input', renderRequests);
+      control.addEventListener('change', renderRequests);
+    });
+    document.getElementById('clearFilters').addEventListener('click', function () {
+      searchInput.value = '';
+      statusFilter.value = '';
+      priorityFilter.value = '';
+      renderRequests();
+      searchInput.focus();
+    });
+    document.getElementById('suggestPriority').addEventListener('click', suggestTaskPriority);
+    priorityRequest.addEventListener('change', function () {
+      priorityResult.textContent = 'Request selected. Choose urgency and business importance, then select “Suggest priority.”';
+    });
+
+    form.addEventListener('reset', function () {
+      window.setTimeout(function () {
+        form.classList.remove('was-validated');
+        confirmation.classList.add('d-none');
+        dueDateInput.setCustomValidity('');
+      }, 0);
+    });
+
+    // One refresh path keeps the dashboard, table, and prioritizer synchronized.
+    function renderAll() {
+      renderDashboard();
+      renderRequests();
+      renderPriorityOptions();
+    }
+
+    renderAll();
+  </script>
+</body>
+</html>
