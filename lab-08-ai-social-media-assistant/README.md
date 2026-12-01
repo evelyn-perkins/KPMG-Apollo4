@@ -21,7 +21,7 @@ The project uses a custom AI assistant with reusable instructions, a knowledge b
 
 ## Evidence
 
-`Lab 8 AI Social Media Assistant.docx` includes the assistant instructions, knowledge sources, four platform-specific tests, evaluation, reflection, and management recommendation.
+`lab-8-ai-social-media-assistant.docx` includes the assistant instructions, knowledge sources, four platform-specific tests, evaluation, reflection, and management recommendation.
 
 ## Final Project Connection
 
