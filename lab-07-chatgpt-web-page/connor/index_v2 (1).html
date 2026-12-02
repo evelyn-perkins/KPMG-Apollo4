@@ -1,0 +1,526 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Request a healthcare appointment and review a sample request status using this demonstration website.">
+  <title>Healthcare Appointment Scheduling | Improved Process</title>
+
+  <!-- Bootstrap provides the responsive grid and accessible interface components. -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+
+  <style>
+    :root {
+      --brand-navy: #17324d;
+      --brand-blue: #245b80;
+      --brand-pale: #eef5f8;
+      --text-main: #24313b;
+      --border: #d5e0e6;
+    }
+
+    body {
+      color: var(--text-main);
+      font-family: Arial, Helvetica, sans-serif;
+      font-size: 1rem;
+      line-height: 1.65;
+    }
+
+    a { color: #174f78; }
+    a:focus-visible, button:focus-visible {
+      outline: 3px solid #e19b27;
+      outline-offset: 3px;
+    }
+
+    .navbar { background: var(--brand-navy); }
+    .navbar .navbar-brand, .navbar .nav-link { color: #fff; }
+    .navbar .nav-link:hover, .navbar .nav-link:focus { color: #d9edf8; }
+
+    .hero {
+      background: linear-gradient(115deg, var(--brand-navy), var(--brand-blue));
+      color: #fff;
+      padding: 5rem 0;
+    }
+
+    .hero .lead { max-width: 720px; }
+    .section-space { padding: 4rem 0; }
+    .soft-section { background: var(--brand-pale); }
+    .info-card {
+      height: 100%;
+      border: 1px solid var(--border);
+      border-radius: .75rem;
+      background: #fff;
+      padding: 1.5rem;
+    }
+
+    .eyebrow {
+      color: #245b80;
+      font-size: .85rem;
+      font-weight: 700;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+    }
+
+    .btn-primary {
+      background: #174f78;
+      border-color: #174f78;
+    }
+    .btn-primary:hover {
+      background: #103b5b;
+      border-color: #103b5b;
+    }
+
+
+    /* Draft 2: styles for the appointment request and request-status features. */
+    .form-panel {
+      border: 1px solid var(--border);
+      border-radius: .75rem;
+      background: #fff;
+      padding: 1.5rem;
+      height: 100%;
+    }
+    .status-panel {
+      border-left: 5px solid var(--brand-blue);
+      background: #f7fafc;
+      border-radius: .5rem;
+      padding: 1.25rem;
+    }
+    .status-step {
+      border-left: 3px solid #c5d2da;
+      padding: .15rem 0 .9rem 1rem;
+      margin-left: .35rem;
+    }
+    .status-step.complete { border-left-color: #26734d; }
+    .status-step:last-child { padding-bottom: 0; }
+    .status-dot {
+      display: inline-block;
+      width: .7rem;
+      height: .7rem;
+      border-radius: 50%;
+      background: #8b9aa4;
+      margin-left: -1.47rem;
+      margin-right: .55rem;
+    }
+    .status-step.complete .status-dot { background: #26734d; }
+    .required-note { font-size: .9rem; color: #53636e; }
+
+    footer { background: var(--brand-navy); color: #fff; }
+    footer a { color: #fff; }
+    .muted-note { color: #53636e; }
+  </style>
+</head>
+
+<body>
+  <!-- Main navigation: links move users to the main page sections. -->
+  <nav class="navbar navbar-expand-lg navbar-dark">
+    <div class="container">
+      <a class="navbar-brand fw-bold" href="#home">Healthcare Scheduling</a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse"
+              data-bs-target="#mainNavigation" aria-controls="mainNavigation"
+              aria-expanded="false" aria-label="Toggle navigation">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <div class="collapse navbar-collapse" id="mainNavigation">
+        <ul class="navbar-nav ms-auto">
+          <li class="nav-item"><a class="nav-link" href="#home">Home</a></li>
+          <li class="nav-item"><a class="nav-link" href="#about">About</a></li>
+          <li class="nav-item"><a class="nav-link" href="#request">Request Appointment</a></li>
+          <li class="nav-item"><a class="nav-link" href="#status">Request Status</a></li>
+          <li class="nav-item"><a class="nav-link" href="#contact">Contact</a></li>
+        </ul>
+      </div>
+    </div>
+  </nav>
+
+  <main>
+    <!-- Hero section introduces the healthcare scheduling process. -->
+    <header class="hero" id="home">
+      <div class="container">
+        <p class="text-uppercase fw-bold mb-2">Patient appointment information</p>
+        <h1 class="display-5 fw-bold">Getting the care you need starts with scheduling.</h1>
+        <p class="lead mt-3">
+          Submit a sample appointment request online and review its status. This demonstration
+          shows how a more connected scheduling process can reduce phone delays and improve communication.
+        </p>
+        <a class="btn btn-light btn-lg mt-2" href="#request">Start an appointment request</a>
+      </div>
+    </header>
+
+    <!-- About section explains the process users and its purpose. -->
+    <section class="section-space" id="about">
+      <div class="container">
+        <p class="eyebrow">About the process</p>
+        <h2 class="fw-bold mb-3">Coordinating appointments and procedures</h2>
+        <p class="mb-4">
+          Appointment scheduling helps patients connect with the appropriate healthcare
+          professional and allows care teams to coordinate their time and resources.
+          Patients typically contact a clinic by phone to discuss their needs and request
+          an available appointment. Surgical requests may require additional coordination
+          between the patient, surgeon, nurses, and scheduling staff.
+        </p>
+
+        <div class="row g-3">
+          <div class="col-md-6 col-lg-3">
+            <article class="info-card">
+              <h3 class="h5 fw-bold">Patients</h3>
+              <p class="mb-0">Request appointments, share scheduling preferences, and receive instructions.</p>
+            </article>
+          </div>
+          <div class="col-md-6 col-lg-3">
+            <article class="info-card">
+              <h3 class="h5 fw-bold">Doctors and surgeons</h3>
+              <p class="mb-0">Review appointment needs and coordinate consultations or procedures.</p>
+            </article>
+          </div>
+          <div class="col-md-6 col-lg-3">
+            <article class="info-card">
+              <h3 class="h5 fw-bold">Nurses</h3>
+              <p class="mb-0">Help coordinate clinical preparation and patient instructions.</p>
+            </article>
+          </div>
+          <div class="col-md-6 col-lg-3">
+            <article class="info-card">
+              <h3 class="h5 fw-bold">Reception and scheduling staff</h3>
+              <p class="mb-0">Answer calls, coordinate calendars, and communicate appointment details.</p>
+            </article>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Current process section describes the basic, existing phone-based workflow. -->
+    <section class="section-space soft-section" id="current-process">
+      <div class="container">
+        <p class="eyebrow">Current information</p>
+        <h2 class="fw-bold mb-3">How scheduling currently works</h2>
+        <div class="row g-4 align-items-start">
+          <div class="col-lg-7">
+            <ol class="ps-3">
+              <li class="mb-2"><strong>Contact the clinic:</strong> Patients call the healthcare provider or scheduling office.</li>
+              <li class="mb-2"><strong>Explain the request:</strong> Staff determine whether the patient needs an office visit, consultation, or surgical scheduling support.</li>
+              <li class="mb-2"><strong>Coordinate a time:</strong> Staff review available schedules and discuss possible appointment times.</li>
+              <li class="mb-2"><strong>Confirm details:</strong> The patient and staff review the appointment information and any next steps.</li>
+            </ol>
+          </div>
+          <div class="col-lg-5">
+            <div class="info-card">
+              <h3 class="h5 fw-bold">A common scheduling challenge</h3>
+              <p>
+                Patients may experience long phone wait times, difficulty reaching the
+                right staff member, or delays while appointment details are coordinated.
+                These delays can make it harder to know which times are available and
+                whether a request has been processed.
+              </p>
+              <p class="mb-0">
+                <strong>For now:</strong> Contact your healthcare provider directly for
+                current availability, appointment changes, and procedure-specific instructions.
+              </p>
+            </div>
+          </div>
+        </div>
+        <div class="alert alert-info mt-4 mb-0" role="note">
+          <strong>Important:</strong> This demonstration page does not access clinic
+          schedules or create, change, or confirm real appointments. Do not enter personal
+          medical or insurance information here.
+        </div>
+      </div>
+    </section>
+
+
+    <!-- Draft 2 improvement 1: online appointment request form.
+         It gathers request details in one consistent place and validates required fields
+         before creating a local demonstration confirmation. It does not transmit data. -->
+    <section class="section-space" id="request">
+      <div class="container">
+        <p class="eyebrow">Improved process feature 1</p>
+        <h2 class="fw-bold mb-3">Request an appointment online</h2>
+        <p class="mb-4">
+          Use this sample form to organize an appointment request without first waiting
+          on the phone. Required-field checks help reduce missing information. A real
+          healthcare organization would connect this workflow to an approved, secure
+          scheduling system.
+        </p>
+
+        <div class="row g-4">
+          <div class="col-lg-7">
+            <div class="form-panel">
+              <p class="required-note">Fields marked with * are required.</p>
+              <form id="appointmentForm" novalidate>
+                <div class="mb-3">
+                  <label for="patientName" class="form-label">Patient name *</label>
+                  <input class="form-control" id="patientName" name="patientName"
+                         autocomplete="name" required>
+                  <div class="invalid-feedback">Enter a name to continue.</div>
+                </div>
+
+                <div class="mb-3">
+                  <label for="patientEmail" class="form-label">Email address *</label>
+                  <input class="form-control" type="email" id="patientEmail" name="patientEmail"
+                         autocomplete="email" required>
+                  <div class="invalid-feedback">Enter a valid email address.</div>
+                </div>
+
+                <div class="mb-3">
+                  <label for="appointmentType" class="form-label">Request type *</label>
+                  <select class="form-select" id="appointmentType" name="appointmentType" required>
+                    <option value="">Choose a request type</option>
+                    <option>Primary care appointment</option>
+                    <option>Specialist appointment</option>
+                    <option>Surgical consultation</option>
+                    <option>Surgery scheduling inquiry</option>
+                  </select>
+                  <div class="invalid-feedback">Choose a request type.</div>
+                </div>
+
+                <div class="row">
+                  <div class="col-md-6 mb-3">
+                    <label for="preferredDate" class="form-label">Preferred date *</label>
+                    <input class="form-control" type="date" id="preferredDate"
+                           name="preferredDate" required>
+                    <div class="invalid-feedback">Choose a preferred date.</div>
+                  </div>
+                  <div class="col-md-6 mb-3">
+                    <label for="preferredTime" class="form-label">Preferred time *</label>
+                    <select class="form-select" id="preferredTime" name="preferredTime" required>
+                      <option value="">Choose a time</option>
+                      <option>Morning</option>
+                      <option>Afternoon</option>
+                      <option>Any available time</option>
+                    </select>
+                    <div class="invalid-feedback">Choose a preferred time.</div>
+                  </div>
+                </div>
+
+                <div class="mb-3">
+                  <label for="requestNotes" class="form-label">Additional scheduling notes (optional)</label>
+                  <textarea class="form-control" id="requestNotes" name="requestNotes"
+                            rows="3" maxlength="300"
+                            placeholder="Share scheduling preferences only. Do not include medical details."></textarea>
+                </div>
+
+                <div class="alert alert-warning" role="note">
+                  This is a classroom demonstration. Do not enter real patient, medical,
+                  insurance, or other sensitive information. Submitting this form does
+                  not contact a clinic or book an appointment.
+                </div>
+
+                <button class="btn btn-primary" type="submit">Submit sample request</button>
+                <button class="btn btn-outline-secondary ms-2" type="reset">Clear form</button>
+                <div id="formFeedback" class="mt-3" role="status" aria-live="polite"></div>
+              </form>
+            </div>
+          </div>
+
+          <div class="col-lg-5">
+            <div class="info-card">
+              <h3 class="h5 fw-bold">How this improves the process</h3>
+              <ul>
+                <li>Patients can submit a request at a convenient time.</li>
+                <li>Required fields help staff receive consistent information.</li>
+                <li>Input checks catch missing or incorrectly formatted information before submission.</li>
+                <li>One form brings basic scheduling details together instead of relying only on a phone conversation.</li>
+              </ul>
+              <p class="mb-0"><strong>Process impact:</strong> Fewer incomplete requests and less back-and-forth communication.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Draft 2 improvement 2: a request-status tracker.
+         This is a local sample tracker, not a live connection to a clinic or EHR. -->
+    <section class="section-space soft-section" id="status">
+      <div class="container">
+        <p class="eyebrow">Improved process feature 2</p>
+        <h2 class="fw-bold mb-3">Check a sample request status</h2>
+        <p class="mb-4">
+          After a sample request is submitted above, its reference number appears here.
+          Enter that number to view the demonstration status and next step.
+        </p>
+
+        <div class="row g-4">
+          <div class="col-lg-6">
+            <div class="form-panel">
+              <form id="statusForm">
+                <label for="referenceNumber" class="form-label">Request reference number</label>
+                <div class="input-group">
+                  <input class="form-control" id="referenceNumber" name="referenceNumber"
+                         placeholder="Example: DEMO-123456" required>
+                  <button class="btn btn-primary" type="submit">Check status</button>
+                </div>
+                <div id="statusLookupFeedback" class="mt-3" role="status" aria-live="polite"></div>
+              </form>
+            </div>
+          </div>
+          <div class="col-lg-6">
+            <div class="status-panel" aria-live="polite">
+              <h3 class="h5 fw-bold">Request progress</h3>
+              <p id="statusSummary" class="mb-3">No sample request selected yet.</p>
+              <div id="statusSteps">
+                <div class="status-step"><span class="status-dot"></span><strong>Request received</strong><br><span class="muted-note">Submit the sample form to begin.</span></div>
+                <div class="status-step"><span class="status-dot"></span><strong>Staff review</strong><br><span class="muted-note">A real clinic would review the request.</span></div>
+                <div class="status-step"><span class="status-dot"></span><strong>Appointment confirmed</strong><br><span class="muted-note">A real clinic would contact the patient.</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="info-card mt-4">
+          <h3 class="h5 fw-bold">How this improves the process</h3>
+          <p class="mb-0">
+            A status tracker gives patients a clear view of where a request stands and
+            what is expected next. It can reduce repeated calls asking whether a request
+            was received. In a production system, statuses would be updated by authorized
+            scheduling staff and securely linked to the clinic's scheduling platform.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Contact section provides a clear next step without inventing clinic details. -->
+    <section class="section-space" id="contact">
+      <div class="container">
+        <div class="row g-4">
+          <div class="col-lg-7">
+            <p class="eyebrow">Contact</p>
+            <h2 class="fw-bold">Need to schedule an appointment?</h2>
+            <p>
+              Call the scheduling number listed on your healthcare provider's official
+              website or patient materials. For urgent or emergency medical concerns,
+              use the appropriate urgent or emergency care service rather than this page.
+            </p>
+          </div>
+          <div class="col-lg-5">
+            <div class="info-card">
+              <h3 class="h5 fw-bold">Before you call</h3>
+              <ul class="mb-0">
+                <li>Know which type of appointment you are requesting.</li>
+                <li>Have your preferred days and times in mind.</li>
+                <li>Ask whether any preparation or referral is required.</li>
+                <li>Confirm the date, time, location, and next steps.</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer repeats the page purpose and provides quick navigation. -->
+  <footer class="py-4">
+    <div class="container d-flex flex-column flex-md-row justify-content-between gap-3">
+      <p class="mb-0">Healthcare Appointment Scheduling — Draft 2 Demonstration Website</p>
+      <nav aria-label="Footer navigation">
+        <a class="me-3" href="#home">Home</a>
+        <a class="me-3" href="#about">About</a>
+        <a class="me-3" href="#request">Request Appointment</a>
+        <a class="me-3" href="#status">Request Status</a>
+        <a href="#contact">Contact</a>
+      </nav>
+    </div>
+  </footer>
+
+  <!-- Bootstrap JavaScript enables the mobile navigation toggle. -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script>
+    // Draft 2 feature 1: validate the appointment request and create a local demo reference.
+    // No patient information is transmitted, stored on a server, or connected to a clinic.
+    const appointmentForm = document.getElementById('appointmentForm');
+    const formFeedback = document.getElementById('formFeedback');
+    const referenceInput = document.getElementById('referenceNumber');
+    const statusSummary = document.getElementById('statusSummary');
+    const statusSteps = document.getElementById('statusSteps');
+    const statusLookupFeedback = document.getElementById('statusLookupFeedback');
+
+    let latestDemoRequest = null;
+
+    // Prevent selecting a date in the past for this sample request.
+    const preferredDate = document.getElementById('preferredDate');
+    const today = new Date();
+    const localToday = new Date(today.getTime() - today.getTimezoneOffset() * 60000)
+      .toISOString().slice(0, 10);
+    preferredDate.min = localToday;
+
+    appointmentForm.addEventListener('submit', function (event) {
+      event.preventDefault();
+      appointmentForm.classList.add('was-validated');
+      formFeedback.textContent = '';
+      formFeedback.className = 'mt-3';
+
+      if (!appointmentForm.checkValidity()) {
+        formFeedback.textContent = 'Please complete the required fields and correct any highlighted information.';
+        formFeedback.classList.add('text-danger');
+        const firstInvalid = appointmentForm.querySelector(':invalid');
+        if (firstInvalid) firstInvalid.focus();
+        return;
+      }
+
+      // Generate a clearly labeled demonstration reference number.
+      const reference = 'DEMO-' + Math.floor(100000 + Math.random() * 900000);
+      latestDemoRequest = {
+        reference: reference,
+        name: document.getElementById('patientName').value.trim(),
+        type: document.getElementById('appointmentType').value,
+        date: preferredDate.value,
+        time: document.getElementById('preferredTime').value
+      };
+
+      referenceInput.value = reference;
+      formFeedback.textContent =
+        'Sample request created. Your demonstration reference number is ' + reference +
+        '. This is not a real appointment confirmation.';
+      formFeedback.classList.add('text-success');
+
+      showDemoStatus(latestDemoRequest);
+      document.getElementById('status').scrollIntoView({ behavior: 'smooth' });
+    });
+
+    // Draft 2 feature 2: look up the sample request and display its process stage.
+    function showDemoStatus(request) {
+      statusSummary.textContent =
+        request.reference + ' — ' + request.type + ' for ' + request.date +
+        ' (' + request.time + '). Sample status: Request received.';
+      statusSteps.innerHTML = `
+        <div class="status-step complete">
+          <span class="status-dot"></span><strong>Request received</strong><br>
+          <span class="muted-note">The sample form accepted the request.</span>
+        </div>
+        <div class="status-step">
+          <span class="status-dot"></span><strong>Staff review</strong><br>
+          <span class="muted-note">Pending — no clinic staff are connected to this demo.</span>
+        </div>
+        <div class="status-step">
+          <span class="status-dot"></span><strong>Appointment confirmed</strong><br>
+          <span class="muted-note">Not confirmed. Contact a healthcare provider for real scheduling.</span>
+        </div>`;
+    }
+
+    document.getElementById('statusForm').addEventListener('submit', function (event) {
+      event.preventDefault();
+      statusLookupFeedback.textContent = '';
+      statusLookupFeedback.className = 'mt-3';
+
+      const enteredReference = referenceInput.value.trim().toUpperCase();
+      if (latestDemoRequest && enteredReference === latestDemoRequest.reference) {
+        showDemoStatus(latestDemoRequest);
+        statusLookupFeedback.textContent = 'Matching sample request found.';
+        statusLookupFeedback.classList.add('text-success');
+      } else {
+        statusSummary.textContent = 'No matching sample request found in this browser session.';
+        statusLookupFeedback.textContent =
+          'Check the reference number generated after submitting the sample form. Demo requests are not saved after the page is closed or refreshed.';
+        statusLookupFeedback.classList.add('text-danger');
+      }
+    });
+
+    // Reset the form's validation and feedback state when the user clears it.
+    appointmentForm.addEventListener('reset', function () {
+      appointmentForm.classList.remove('was-validated');
+      formFeedback.textContent = '';
+      formFeedback.className = 'mt-3';
+    });
+
+    // Real appointment booking requires secure backend integration, identity controls,
+    // privacy/security review, and appropriate healthcare compliance safeguards.
+  </script>
+</body>
+</html>
