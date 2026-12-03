@@ -1,40 +1,18 @@
-# Lab 7 — ChatGPT Web Page
+# Lab 7: Building a Web Page with ChatGPT (Business Process Improvement)
 
-## Artifact
+Individual lab. Each team member picked a business process, then used ChatGPT to build three versions of a web page: an as-is baseline (Draft 1), an improved process (Draft 2), and an innovative process (Draft 3). Each member folder holds that person's lab write-up, HTML versions, screenshots, and ChatGPT prompts where available.
 
-This folder contains Evelyn Perkins’s individual Lab 7 web-page project. It documents how a business process was improved through three versions of a responsive webpage created with ChatGPT.
+## Contents
 
-This individual artifact is included as required course evidence and is separate from Apollo 4’s WOC customer-support recommendation.
+| Folder | Team member | Business / process | What the drafts add |
+|---|---|---|---|
+| `evelyn/` | Evelyn | Wealth advisor firm website | Three page versions (`index_v1` to `index_v3`, HTML + PNG), ChatGPT prompt log, lab write-up |
+| `emmy/` | Emmy | Ralph Lauren clienteling and customer follow-up | Validated request form and searchable tracker (Draft 2); follow-up priority dashboard and styling recommendation tool (Draft 3). Lab write-up and screenshots; HTML files not included |
+| `connor/` | Connor | Healthcare appointment and surgery scheduling | Online request form, confirmations, and status tracker (Draft 2); appointment dashboard, filterable list, and patient prep checklist (Draft 3) |
+| `jack/` | Jack | Human resources: new-employee onboarding | Self-service workflow status and start-date calendar (Draft 2); working meeting calendar and searchable task table (Draft 3) |
 
-## Files
+## How to view the pages
+Download any `index_v#.html` file and open it in a web browser. The PNG with the matching number is a screenshot of that version.
 
-| File | Description |
-|---|---|
-| `IS 3060 Lab 7.docx` | Lab report with the process overview, comparison, screenshots, reflection, and learning-outcome connection |
-| `index_v1.html` | Draft 1: original or as-is process |
-| `index_v1.png` | Screenshot of Draft 1 |
-| `index_v2.html` | Draft 2: webpage with process improvements |
-| `index_v2.png` | Screenshot of Draft 2 |
-| `index_v3.html` | Draft 3: final webpage with additional improvements and interactive functionality |
-| `index_v3.png` | Screenshot of Draft 3 |
-| `chatgpt-prompt-log.md` | Prompts and evidence documenting ChatGPT’s role in creating each version |
-
-## Process Improvement Progression
-
-- **Draft 1:** Represents the original business process and user information needs.
-- **Draft 2:** Adds improvements that make the process more efficient, effective, integrated, or easier to use.
-- **Draft 3:** Adds further improvements, including an interactive feature, to demonstrate continuous process improvement.
-
-## Screenshot Previews
-
-### Draft 1
-
-![Draft 1 webpage](index_v1.png)
-
-### Draft 2
-
-![Draft 2 webpage](index_v2.png)
-
-### Draft 3
-
-![Draft 3 webpage](index_v3.png)
+## How this lab fits our project
+This lab is the process-improvement method we applied to WOC in the final presentation: describe the current process, find the bottlenecks, and design an improved version. The prompt logs show how each page was built and refined with AI assistance.
