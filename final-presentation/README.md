@@ -1,6 +1,6 @@
 # Final Presentation
 
-**Recorded presentation:** [paste Canvas Studio link here]
+**Recorded presentation:** [Watch on Google Drive](https://drive.google.com/file/d/1xz7Cu43jLcFdDi625BnFajrFOD94Owpv/view?usp=sharing)
 **Slides:** `KPMG_powerpoint.pdf`
 
 ## Who presented what
